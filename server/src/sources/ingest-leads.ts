@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Environment } from '../environment.ts';
+import type { Candidate } from '../extraction/candidate.ts';
 import { assignArm, identityKeys } from '../memory/identity.ts';
+import { updateMemory } from '../memory/update-memory.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { LeadScrapeInput, LeadSource } from '../ports/lead-source.ts';
+import type { StructuredModel } from '../ports/model.ts';
 
 /** The fields we read from a Google Maps scraper record. Everything else stays in the cached dataset. */
 const leadRecord = z.object({
@@ -24,6 +27,8 @@ export type LeadRecord = z.infer<typeof leadRecord>;
 export interface IngestLeadsDeps {
   db: pg.Pool;
   leadSource: LeadSource;
+  /** Asked only when a lead record contradicts a free-text fact already in memory. */
+  model: StructuredModel;
   clock: Clock;
   environment: Environment;
   /** Git-ignored directory where raw datasets are kept. */
@@ -93,20 +98,42 @@ export async function ingestLeads(deps: IngestLeadsDeps, request: LeadScrapeInpu
       result.rejected += 1;
       continue;
     }
-    const created = await upsertAccount(deps, parsed.data, sha256(canonical(item)), datasetPath);
-    if (created) result.accountsCreated += 1;
+    const upserted = await upsertAccount(deps, parsed.data, sha256(canonical(item)), datasetPath);
+    if (upserted.created) result.accountsCreated += 1;
     else result.accountsMatched += 1;
+    // A record seen for the first time brings what Google Maps says about the business.
+    if (upserted.newSource) {
+      await updateMemory(deps, {
+        accountId: upserted.accountId,
+        sourceId: upserted.sourceId,
+        sourceDate: deps.clock.now().toISOString().slice(0, 10),
+        authority: 'third_party_data',
+        candidates: factsFromLead(parsed.data),
+      });
+    }
   }
   return result;
 }
 
-/** Returns true when a new account was created, false when the lead matched an existing one. */
+/** What a lead record states as structured data. No model is involved: these are not extractions. */
+function factsFromLead(lead: LeadRecord): Candidate[] {
+  const stated = (attribute: string, value: Candidate['value'], text: string): Candidate => ({
+    type: 'icp_attribute', attribute, value, valueText: text,
+    segmentOrdinal: -1, quote: '', quoteStart: 0, quoteEnd: 0, speakerRole: 'unknown', speakerLabel: null, confidence: 1,
+  });
+  const hasWebsite = identityKeys(lead).some((k) => k.kind === 'domain');
+  const facts = [stated('has_website', { text: hasWebsite ? 'Has a website' : 'No website', present: hasWebsite }, hasWebsite ? 'Has a website' : 'No website')];
+  if (lead.categoryName) facts.push(stated('sector', { text: lead.categoryName }, lead.categoryName));
+  if (lead.city) facts.push(stated('location', { text: lead.city }, lead.city));
+  return facts;
+}
+
 async function upsertAccount(
   deps: IngestLeadsDeps,
   lead: LeadRecord,
   contentHash: string,
   datasetPath: string,
-): Promise<boolean> {
+): Promise<{ accountId: string; sourceId: string; created: boolean; newSource: boolean }> {
   const keys = identityKeys(lead);
   const firstKey = keys[0]!;
   const synthetic = deps.environment === 'demo';
@@ -135,23 +162,26 @@ async function upsertAccount(
       accountId = inserted.rows[0]!.id;
     }
 
-    const source = await client.query<{ id: string }>(
+    const inserted = await client.query<{ id: string }>(
       `insert into source (kind, account_id, external_id, content_hash, occurred_at, raw_path, synthetic)
        values ('lead_record', $1, $2, $3, $4, $5, $6)
-       on conflict (content_hash) do update set content_hash = excluded.content_hash
-       returning id`,
+       on conflict (content_hash) do nothing returning id`,
       [accountId, lead.placeId, contentHash, deps.clock.now(), datasetPath, synthetic],
     );
+    const newSource = inserted.rows[0] !== undefined;
+    const sourceId =
+      inserted.rows[0]?.id ??
+      (await client.query<{ id: string }>('select id from source where content_hash = $1', [contentHash])).rows[0]!.id;
 
     for (const key of keys) {
       await client.query(
         `insert into account_key (account_id, kind, value, source_id) values ($1, $2, $3, $4)
          on conflict (kind, value) do nothing`,
-        [accountId, key.kind, key.value, source.rows[0]!.id],
+        [accountId, key.kind, key.value, sourceId],
       );
     }
     await client.query('commit');
-    return created;
+    return { accountId, sourceId, created, newSource };
   } catch (error) {
     await client.query('rollback');
     throw error;

@@ -4,12 +4,16 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { fixedClock } from '../src/ports/clock.ts';
 import { fakeLeadSource } from '../src/ports/lead-source.ts';
+import { scriptedModel } from '../src/ports/model.ts';
 import { ingestLeads } from '../src/sources/ingest-leads.ts';
 import { createTestDb, type TestDb } from './helpers/test-db.ts';
 
 let db: TestDb;
 let dataDir: string;
 const clock = fixedClock('2026-11-02T09:00:00Z');
+const model = scriptedModel(() => {
+  throw new Error('no model call expected');
+});
 const request = { actor: 'compass/crawler-google-places', input: { search: 'boulangerie', city: 'Testville' } };
 
 beforeAll(async () => {
@@ -33,7 +37,7 @@ const place = (n: number, extra: Record<string, unknown> = {}) => ({
 });
 
 const ingest = (items: unknown[], source = fakeLeadSource({ costUsd: '0.0123', items })) =>
-  ingestLeads({ db: db.pool, leadSource: source, clock, environment: 'demo', dataDir }, request).then((result) => ({ result, source }));
+  ingestLeads({ db: db.pool, leadSource: source, model, clock, environment: 'demo', dataDir }, request).then((result) => ({ result, source }));
 
 const count = async (table: string) =>
   Number((await db.pool.query(`select count(*) from ${table}`)).rows[0].count);
@@ -109,6 +113,28 @@ describe('identity keys', () => {
   });
 });
 
+describe('what the lead record states enters memory as third-party data', () => {
+  test('sector, location and whether there is a website, without any model call', async () => {
+    await ingest([place(1, { phone: '01 99 00 12 34' })]);
+    const { rows } = await db.pool.query(
+      `select attribute, value_text, authority, quote, value->'present' as present from fact order by attribute`,
+    );
+    expect(rows).toEqual([
+      { attribute: 'has_website', value_text: 'No website', authority: 'third_party_data', quote: null, present: false },
+      { attribute: 'location', value_text: 'Testville', authority: 'third_party_data', quote: null, present: null },
+      { attribute: 'sector', value_text: 'Boulangerie', authority: 'third_party_data', quote: null, present: null },
+    ]);
+  });
+
+  test('seeing the same record again adds no fact and no decision', async () => {
+    const items = [place(1)];
+    const { source } = await ingest(items);
+    await ingest(items, source);
+    expect(await count('fact')).toBe(3);
+    expect(await count('memory_decision')).toBe(3);
+  });
+});
+
 describe('arms', () => {
   test('an account keeps its arm when it is seen again', async () => {
     const items = Array.from({ length: 30 }, (_, i) => place(i));
@@ -117,7 +143,7 @@ describe('arms', () => {
 
     await ingest(items, source);
     await ingestLeads(
-      { db: db.pool, leadSource: fakeLeadSource({ costUsd: '0', items }), clock, environment: 'demo', dataDir },
+      { db: db.pool, leadSource: fakeLeadSource({ costUsd: '0', items }), model, clock, environment: 'demo', dataDir },
       { ...request, input: { ...request.input, page: 2 } },
     );
 

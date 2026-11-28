@@ -32,6 +32,7 @@ export type ModelFact = z.infer<typeof modelOutput>['facts'][number];
 
 export type FactValue =
   | { text: string }
+  | { text: string; present: boolean }
   | { name: string; text: string }
   | { amount: number; currency: string; text: string }
   | { text: string; dueDate: string | null; dueText: string | null }

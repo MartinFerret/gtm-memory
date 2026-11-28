@@ -4,12 +4,12 @@
 
 **Blocked by:** 04
 
-**Status:** ready-for-agent
+**Status:** done (2026-11-28)
 
-- [ ] The workflow is a fixed path; the same memory yields the same proposals
-- [ ] Each proposal stores its payload, a before/after preview from the CRM port's current state, and its cited facts
-- [ ] A proposal with no cited fact cannot be created
-- [ ] The approach comes from the operator-defined list
-- [ ] The same proposal requested twice yields one row (idempotency key)
-- [ ] A holdout account yields no proposal, with a recorded reason
-- [ ] ADR written: 0006 (first tasks: qualify lead, extraction, memory update)
+- [x] The workflow is a fixed path; the same memory yields the same proposals
+- [x] Each proposal stores its payload, a before/after preview from the CRM port's current state, and its cited facts
+- [x] A proposal with no cited fact cannot be created
+- [x] The approach comes from the operator-defined list
+- [x] The same proposal requested twice yields one row (idempotency key)
+- [x] A holdout account yields no proposal, with a recorded reason
+- [x] ADR written: 0006 (first tasks: qualify lead, extraction, memory update)

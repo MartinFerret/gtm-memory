@@ -52,6 +52,8 @@ function comparableKey(type: string, value: unknown, valueText: string): { key: 
   const v = value as Record<string, unknown>;
   if (type === 'budget') return { key: `${v.amount} ${v.currency}`, structured: true };
   if (type === 'status') return { key: String(v.stage), structured: true };
+  // A yes/no fact from structured data, e.g. "has a website" from a lead record.
+  if (typeof v.present === 'boolean') return { key: `present:${v.present}`, structured: true };
   if (type === 'decision_maker') return { key: fold(String(v.name ?? valueText)), structured: false };
   return { key: fold(valueText), structured: false };
 }
@@ -255,7 +257,7 @@ async function insertFact(
     [
       input.accountId, candidate.type, candidate.attribute, JSON.stringify(candidate.value), candidate.valueText,
       input.authority, input.authority === 'model_extraction' ? candidate.confidence : 1, input.sourceId,
-      segment.rows[0]?.id ?? null, candidate.quote, candidate.quoteStart, candidate.quoteEnd,
+      segment.rows[0]?.id ?? null, candidate.quote || null, candidate.quoteStart, candidate.quoteEnd,
       candidate.speakerRole, candidate.speakerLabel, validFrom, validTo, now, traceId,
       input.model ?? null, input.promptVersion ?? null,
     ],

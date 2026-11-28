@@ -24,3 +24,5 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Proof check | Build | A quote must be an exact substring of its segment | The core guarantee of the memory. Nothing to buy. |
 | Evals | Build, on Vitest | Deterministic scorers, replay of recorded answers, token budget | ADRs 0010 and 0014. |
 | Memory model | Build | Bi-temporal immutable facts, authority rank, recorded update decisions | ADRs 0002, 0003, 0004. This is what the project is for. Graphiti and Mem0 were studied; neither offers authority or a recorded reason on Postgres in TypeScript. |
+| Decision rule | Build | The qualification workflow and its recorded reasons for not proposing | ADR 0006. |
+| Proposals, citations, audit log | Build | Postgres tables; the database itself refuses a proposal for a holdout account | The approval gate is the product's promise. |
