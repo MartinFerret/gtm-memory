@@ -76,6 +76,11 @@ describe('ProposalCard', () => {
     expect(page.textContent).toContain('Google Maps record');
   });
 
+  it('names the kind of each cited fact', async () => {
+    await render();
+    expect([...page.querySelectorAll('.kind')].map((k) => k.textContent)).toEqual(['Budget', 'Website']);
+  });
+
   it('approving sends the decision and reports the result', async () => {
     await render();
     await click('Approve');

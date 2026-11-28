@@ -18,6 +18,7 @@ describe('ResultsPage', () => {
   it('shows both arms as counts, with the reading of the sample above them', async () => {
     const page = await render({
       minimumPerArm: 30,
+      canSimulate: false,
       rows: [{
         approach: { id: 'a1', segment: 'Boulangerie sans site', angle: 'Avis Google non exploités', channel: 'email' },
         windowDays: 7, treatment: counts(2, 1), holdout: counts(1, 0), enoughSample: false,
@@ -36,13 +37,20 @@ describe('ResultsPage', () => {
   it('never shows a rate, a percentage or opens', async () => {
     const page = await render({
       minimumPerArm: 30,
+      canSimulate: false,
       rows: [{ approach: { id: 'a1', segment: 's', angle: 'a', channel: 'email' }, windowDays: 7, treatment: counts(2, 1), holdout: counts(1, 0), enoughSample: false, reading: 'Sample too small to conclude.' }],
     });
     expect(page.textContent).not.toMatch(/%|rate|open/i);
   });
 
+  it('offers the simulation only when the server says this is the demo', async () => {
+    expect((await render({ minimumPerArm: 30, canSimulate: true, rows: [] })).querySelector('.demo button')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect((await render({ minimumPerArm: 30, canSimulate: false, rows: [] })).querySelector('.demo')).toBeNull();
+  });
+
   it('says what to expect when nothing has been measured', async () => {
-    const page = await render({ minimumPerArm: 30, rows: [] });
+    const page = await render({ minimumPerArm: 30, canSimulate: false, rows: [] });
     expect(page.textContent).toContain('No outcome has been measured yet');
     expect(page.textContent).toContain('30 measured accounts');
   });

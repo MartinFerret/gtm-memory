@@ -24,7 +24,10 @@ describe('a database belongs to one environment for good', () => {
 });
 
 describe('the CRM token must belong to the account pinned for the environment', () => {
-  const crm = (accountId: string) => ({ getAccountId: async () => accountId });
+  const crm = (accountId: string, type?: 'developer_test' | 'standard') => ({
+    getAccountId: async () => accountId,
+    ...(type ? { getAccountType: async () => type } : {}),
+  });
 
   test('a matching account starts', async () => {
     await expect(
@@ -36,6 +39,21 @@ describe('the CRM token must belong to the account pinned for the environment', 
     await expect(
       assertCrmMatchesEnvironment({ environment: 'demo', pinnedAccountId: '111' }, crm('999')),
     ).rejects.toThrow(EnvironmentMismatchError);
+  });
+
+  test('synthetic data never goes to a standard account, even when its ID was pinned on purpose', async () => {
+    await expect(
+      assertCrmMatchesEnvironment({ environment: 'demo', pinnedAccountId: '111' }, crm('111', 'standard')),
+    ).rejects.toThrow(/only accepts a developer test account/);
+    await expect(
+      assertCrmMatchesEnvironment({ environment: 'demo', pinnedAccountId: '111' }, crm('111', 'developer_test')),
+    ).resolves.toBeUndefined();
+  });
+
+  test('real data never goes to a test account', async () => {
+    await expect(
+      assertCrmMatchesEnvironment({ environment: 'real', pinnedAccountId: '111' }, crm('111', 'developer_test')),
+    ).rejects.toThrow(/only accepts a standard account/);
   });
 
   test('a token with no pinned account ID is refused', async () => {

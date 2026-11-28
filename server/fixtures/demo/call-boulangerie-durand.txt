@@ -1,0 +1,11 @@
+date: 2026-11-03
+account: ChIJ-synthetic-demo-01
+speakers: Martin=us, Mme Durand=prospect
+---
+Martin: Bonjour Madame Durand, Martin de l'agence, je vous dérange ?
+Mme Durand: Non, allez-y. On est une boulangerie de quartier, on est trois avec mon mari et l'apprentie.
+Martin: Vous avez un site aujourd'hui ?
+Mme Durand: Non, on n'a pas de site, juste une page Facebook que ma nièce tient à jour. Les clients nous demandent souvent nos horaires pendant les fêtes.
+Martin: Et vous auriez un budget en tête pour un site ?
+Mme Durand: Pas plus de 1500 euros. Et de toute façon c'est mon mari, Gérard, qui décide pour les dépenses.
+Martin: Entendu. Je vous rappelle mardi prochain avec une proposition.

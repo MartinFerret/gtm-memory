@@ -17,6 +17,8 @@ COPY web/package.json web/
 RUN pnpm install --frozen-lockfile --ignore-scripts --prod --filter server
 COPY server/src server/src
 COPY server/migrations server/migrations
+COPY server/fixtures server/fixtures
+RUN mkdir -p /repo/data && chown node /repo/data
 COPY --from=build /repo/web/dist/web/browser web-dist
 ENV WEB_DIST=/repo/web-dist
 WORKDIR /repo/server

@@ -28,11 +28,19 @@ export async function assertDatabaseMatchesEnvironment(
   }
 }
 
+export type CrmAccountType = 'developer_test' | 'standard' | 'other';
+
 export interface CrmIdentity {
   getAccountId(): Promise<string>;
+  /** Kind of CRM account, when the CRM can tell. */
+  getAccountType?(): Promise<CrmAccountType>;
 }
 
-/** The CRM token must belong to the account pinned for this environment. */
+/**
+ * The CRM token must belong to the account pinned for this environment, and to the right
+ * kind of account: synthetic data only ever goes to a developer test account, real data
+ * only to a standard one. A pinned ID alone is not enough, since a human can pin the wrong one.
+ */
 export async function assertCrmMatchesEnvironment(
   expected: { environment: Environment; pinnedAccountId: string | undefined },
   crm: CrmIdentity,
@@ -48,6 +56,15 @@ export async function assertCrmMatchesEnvironment(
     throw new EnvironmentMismatchError(
       `The HubSpot token belongs to account ${actual}, but ${variable} pins ${expected.pinnedAccountId}. ` +
         `Refusing to start: the ${expected.environment} environment must never write to another account.`,
+    );
+  }
+  const type = await crm.getAccountType?.();
+  const wanted: CrmAccountType = expected.environment === 'demo' ? 'developer_test' : 'standard';
+  if (type !== undefined && type !== wanted) {
+    throw new EnvironmentMismatchError(
+      expected.environment === 'demo'
+        ? `HubSpot account ${actual} is a ${type.replace('_', ' ')} account. The demo environment writes synthetic data and only accepts a developer test account. Create one under Development > Testing > Test accounts and use its token and ID.`
+        : `HubSpot account ${actual} is a ${type.replace('_', ' ')} account. The real environment only accepts a standard account.`,
     );
   }
 }

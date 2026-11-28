@@ -17,7 +17,7 @@ Installed skills are not committed. `skills-lock.json` pins the exact commit of 
 | tdd | same | Tests first at the workflow seam | Used from ticket 01 |
 | code-review, diagnosing-bugs, codebase-design | same | Review before each stop; bug diagnosis; module boundaries | Not used yet |
 | mcp-builder | anthropics/skills | Our MCP server (roadmap step 6). Its TypeScript v2 guide matches ADR on the SDK version | Installed, not used yet |
-| webapp-testing | anthropics/skills | UI checks, screenshots and the README GIF. Its helper scripts are Python Playwright: used as a tool around the repository, not as project code | Installed, not used yet |
+| webapp-testing | anthropics/skills | Planned for UI checks and the README GIF. Not used in the end: the GIF and the visual checks were done by driving Chrome directly, which needed no Python | Installed, not used |
 | frontend-design | anthropics/skills | The approval screen: a ruled list instead of a card kit, and one deliberate device, the prospect's exact words set in a serif face on a tinted ground, apart from everything the system wrote | Used |
 | ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | Accessibility and UX checklists, searched locally from CSV files. Its scripts were read: no network access outside its own test suite | Installed, not used yet |
 
@@ -28,13 +28,13 @@ Declared in `.mcp.json`.
 | Tool | Used for | Status |
 |---|---|---|
 | Angular CLI MCP server (`ng mcp`) | Current Angular practices while writing the UI | Configured. Loaded from the next session |
-| Context7 | Current docs of AI SDK 7, pg-boss and the MCP SDK before using them | Configured. Loaded from the next session |
+| Context7 | Current docs of AI SDK 7, pg-boss and the MCP SDK before using them | Configured, not loaded in the sessions so far. The docs shipped inside the installed packages were read instead (AI SDK 7 ships its full docs in `node_modules/ai/docs`) |
 | Installed package READMEs and type definitions | Same purpose, for what ticket 01 used: Hono's Node server, OpenTelemetry's trace SDK, the Angular project generator. Two APIs differed from what memory suggested (span processors take an options object; `sdk-trace-node` is deprecated in favour of `sdk-trace`) | Used |
 
 ## Checks
 
 | Tool | Used for | Status |
 |---|---|---|
-| Chrome, driven from the session | Looking at the approval screen in a real browser on synthetic data, and approving one proposal end to end | Used |
+| Chrome, driven from the session | Looking at both screens in a real browser on a freshly built stack, approving proposals end to end, and recording `docs/loop.gif` | Used |
 | gitleaks 8.30 | Pre-commit hook (`.githooks/pre-commit`, enabled by `pnpm install`) and a CI job that scans the full history | Used |
 | GitHub Actions | Typecheck, server tests against Postgres, UI tests, UI build | Used |

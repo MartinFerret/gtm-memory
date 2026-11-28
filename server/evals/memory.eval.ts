@@ -66,8 +66,10 @@ test(`memory variants (${scope}, ${scope === 'deterministic' ? 'no model' : mode
   for (const [name, rs] of Object.entries(results)) for (const r of rs.filter((x) => !x.passed)) console.log(`${name} / ${r.id}: ${r.failures.join(' | ')}`);
   console.log(JSON.stringify({ runId, scope, mode, summary }, null, 2));
 
-  await mkdir(new URL('results/', here), { recursive: true });
-  await writeFile(new URL(`results/${runId}.json`, here), `${JSON.stringify({ runId, scope, mode, summary, results }, null, 2)}\n`);
+  // Live runs are kept as the source of the numbers in docs/metrics.md; other runs only leave their last result, git-ignored.
+  const out = mode === 'record' && scope === 'all' ? new URL(`results/${runId}.json`, here) : new URL(`.last/memory-${scope}.json`, here);
+  await mkdir(new URL('.', out), { recursive: true });
+  await writeFile(out, `${JSON.stringify({ runId, scope, mode, summary, results }, null, 2)}\n`);
 
   // The memory we ship must hold on every deterministic case. The comparison itself is reported, not asserted.
   const shipped = results['explicit update step']!;

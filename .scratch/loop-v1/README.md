@@ -32,8 +32,6 @@ See `docs/roadmap.md`.
 
 | # | Status | Waiting for |
 |---|---|---|
-| 01, 02, 05, 07 | Done | |
-| 03 | Code, 10 cases and runner done | Groq key: first recorded run, thresholds, eval job in CI, numbers in metrics |
-| 04 | Update step done; comparison run on the 8 deterministic cases | Groq key: the 6 judgement cases, then ADR 0004 |
-| 06 | Done against the in-memory CRM, with the approval screen | HubSpot token: adapter, contract run, scope list, trace-ID property check |
-| 08 | Not started | Both keys: the demo needs a recorded extraction, the action evals need the HubSpot test account |
+| 01, 02, 03, 04, 05, 07 | Done | |
+| 06 | Done on the in-memory CRM, HubSpot adapter written, read paths exercised | A HubSpot developer test account: contract run, scope list confirmed, trace-ID property and change-source checks |
+| 08 | Demo, GIF, README, nightly and weekly workflows done | The same test account: action evals with pass^3 and one trace across the loop in Phoenix. Then the operator's review notes |

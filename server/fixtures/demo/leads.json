@@ -1,0 +1,83 @@
+{
+  "synthetic": true,
+  "note": "Invented businesses in the shape of a Google Maps scraper dataset. No real company, person, phone number or domain.",
+  "actor": "compass/crawler-google-places",
+  "input": {
+    "searchStringsArray": [
+      "boulangerie",
+      "plombier",
+      "expert-comptable"
+    ],
+    "locationQuery": "Testville, France"
+  },
+  "costUsd": "0",
+  "items": [
+    {
+      "placeId": "ChIJ-synthetic-demo-01",
+      "title": "Boulangerie Durand (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 34"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-02",
+      "title": "Boulangerie du Marché (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 35"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-03",
+      "title": "Boulangerie des Halles (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 36"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-04",
+      "title": "Le Fournil de la Gare (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 37"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-05",
+      "title": "Boulangerie Petit Pain (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 38"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-06",
+      "title": "Plomberie Lefèvre (synthétique)",
+      "categoryName": "Plombier",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 39",
+      "website": "https://www.plomberie-lefevre.example"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-07",
+      "title": "Cabinet Nguyen (synthétique)",
+      "categoryName": "Cabinet comptable",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 40",
+      "website": "https://cabinet-nguyen.example"
+    },
+    {
+      "placeId": "ChIJ-synthetic-demo-08",
+      "title": "Boulangerie de l'Église (synthétique)",
+      "categoryName": "Boulangerie",
+      "city": "Testville",
+      "countryCode": "FR",
+      "phone": "01 99 00 12 41",
+      "website": "https://www.facebook.com/boulangerie.eglise.synthetique"
+    }
+  ]
+}

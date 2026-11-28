@@ -1,0 +1,26 @@
+name: contract
+# Runs the CRM contract against the HubSpot developer test account, so the in-memory fake
+# cannot drift from the real service. Weekly and on demand. It refuses any other kind of account.
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hubspot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - env:
+          HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+          HUBSPOT_ACCOUNT_ID_DEMO: ${{ secrets.HUBSPOT_ACCOUNT_ID_DEMO }}
+        run: pnpm --filter server test:contract

@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-**Status:** in progress. Done against the in-memory CRM; the HubSpot adapter, its contract run and the scope list need the token
+**Status:** in progress. Everything is done except what needs a HubSpot developer test account
 
 - [x] The approval screen lists pending proposals with preview, cited facts and quotes
 - [x] Reject requires a reason; edit keeps both the original and edited payload
@@ -17,5 +17,6 @@
 - [x] Every action needs approval; there is no automatic mode in v0.1
 - [x] A contract suite defines what any CRM adapter must do and runs against the fake
 - [ ] The contract suite runs against the HubSpot test account, on demand and weekly
-- [ ] The private app's scope list is the minimum that passes these tests, and is documented for the operator
-- [ ] ADRs written: 0007, 0021
+- [x] The scope list is documented in ADR 0007 and in the adapter
+- [ ] The scope list is confirmed as the minimum by a contract run on a test account
+- [x] ADRs written: 0007, 0021

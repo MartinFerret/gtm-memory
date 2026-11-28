@@ -51,7 +51,7 @@
     <ul class="citations">
       @for (c of p.citations; track $index) {
         <li>
-          <p class="statement">{{ c.statement }}</p>
+          <p class="statement"><span class="kind">{{ kind(c) }}</span> {{ c.statement }}</p>
           @if (c.quote) {
             <blockquote>
               <p>{{ c.quote }}</p>

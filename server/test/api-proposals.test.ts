@@ -98,5 +98,14 @@ test('a failed write is listed with its reason and can be retried', async () => 
 });
 
 test('results are served as counts with the minimum sample and a reading, even when empty', async () => {
-  expect(await (await app.request('/api/results')).json()).toEqual({ minimumPerArm: 30, rows: [] });
+  expect(await (await app.request('/api/results')).json()).toEqual({ minimumPerArm: 30, canSimulate: true, rows: [] });
+});
+
+test('outcomes can be simulated in the demo, and the route does not exist anywhere else', async () => {
+  expect(await (await post('/api/demo/simulate-week', {})).json()).toEqual({ measured: 1 });
+
+  const real = createApp({ db: db.pool, environment: 'real', crm, crmMode: 'hubspot', clock });
+  const refused = await real.request('/api/demo/simulate-week', { method: 'POST' });
+  expect(refused.status).toBe(404);
+  expect((await (await real.request('/api/results')).json()).canSimulate).toBe(false);
 });

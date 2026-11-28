@@ -1,7 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 
 interface ArmCounts {
   accounts: number;
@@ -20,7 +18,7 @@ interface ResultRow {
   reading: string;
 }
 
-type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; minimumPerArm: number; rows: ResultRow[] };
+type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; minimumPerArm: number; canSimulate: boolean; rows: ResultRow[] };
 
 @Component({
   selector: 'app-results-page',
@@ -29,20 +27,37 @@ type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; minimumP
   styleUrl: './results-page.css',
 })
 export class ResultsPage {
-  protected readonly state = toSignal(
-    inject(HttpClient)
-      .get<{ minimumPerArm: number; rows: ResultRow[] }>('/api/results')
-      .pipe(
-        map((r): State => ({ kind: 'ready', ...r })),
-        catchError(() => of<State>({ kind: 'error' })),
-      ),
-    { initialValue: { kind: 'loading' } as State },
-  );
+  private readonly http = inject(HttpClient);
+  protected readonly state = signal<State>({ kind: 'loading' });
+  protected readonly simulating = signal(false);
+
+  constructor() {
+    this.load();
+  }
 
   protected arms(row: ResultRow) {
     return [
       { label: 'With the system', counts: row.treatment },
       { label: 'Holdout', counts: row.holdout },
     ];
+  }
+
+  /** Demo only: the server refuses this anywhere else. */
+  protected simulateWeek(): void {
+    this.simulating.set(true);
+    this.http.post('/api/demo/simulate-week', {}).subscribe({
+      next: () => {
+        this.simulating.set(false);
+        this.load();
+      },
+      error: () => this.simulating.set(false),
+    });
+  }
+
+  private load(): void {
+    this.http.get<{ minimumPerArm: number; canSimulate: boolean; rows: ResultRow[] }>('/api/results').subscribe({
+      next: (r) => this.state.set({ kind: 'ready', ...r }),
+      error: () => this.state.set({ kind: 'error' }),
+    });
   }
 }

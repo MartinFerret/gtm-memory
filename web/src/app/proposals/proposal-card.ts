@@ -22,6 +22,21 @@ const origins: Record<string, string> = {
   measured_outcome: 'Measured outcome',
 };
 
+const kinds: Record<string, string> = {
+  budget: 'Budget',
+  next_step: 'Next step',
+  status: 'Status',
+  decision_maker: 'Decision maker',
+  objection: 'Objection',
+  buying_reason: 'Reason to buy',
+  sector: 'Sector',
+  has_website: 'Website',
+  location: 'Location',
+  company_size: 'Size',
+  online_presence: 'Online presence',
+  current_tools: 'Current tools',
+};
+
 type Mode = 'idle' | 'editing' | 'rejecting';
 
 @Component({
@@ -64,6 +79,12 @@ export class ProposalCard {
   });
 
   protected readonly canReject = computed(() => this.reason().trim().length > 0);
+
+  /** What kind of fact a citation is, so two facts with similar words are told apart. */
+  protected kind(c: { type: string; attribute: string; role: string }): string {
+    if (c.type === 'approach_outcome') return c.role === 'evidence_for' ? 'Past outcome, for' : 'Past outcome, against';
+    return kinds[c.type === 'icp_attribute' ? c.attribute : c.type] ?? c.type;
+  }
 
   protected origin(authority: string): string {
     return origins[authority] ?? authority;

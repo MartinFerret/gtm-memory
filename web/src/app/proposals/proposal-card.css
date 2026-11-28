@@ -78,6 +78,12 @@ textarea {
   margin: 0;
 }
 
+.kind {
+  display: inline-block;
+  min-width: 8.5rem;
+  font-weight: 600;
+}
+
 /* The prospect's own words are set apart from everything the system wrote. */
 blockquote {
   margin: 0.375rem 0 0;

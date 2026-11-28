@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Environment } from './environment.ts';
 import { decideProposal, executeProposal, ProposalStateError } from './execution/execute-proposal.ts';
 import { listProposals } from './execution/list-proposals.ts';
+import { simulateWeek } from './demo/seed.ts';
 import { getScoreboard, MIN_ACCOUNTS_PER_ARM } from './measurement/scoreboard.ts';
 import type { Clock } from './ports/clock.ts';
 import type { Crm } from './ports/crm.ts';
@@ -65,7 +66,15 @@ export function createApp(deps: AppDeps) {
     return c.json(await executeProposal(deps, { proposalId }));
   });
 
-  app.get('/api/results', async (c) => c.json({ minimumPerArm: MIN_ACCOUNTS_PER_ARM, rows: await getScoreboard(deps.db) }));
+  app.get('/api/results', async (c) =>
+    c.json({ minimumPerArm: MIN_ACCOUNTS_PER_ARM, canSimulate: deps.environment === 'demo', rows: await getScoreboard(deps.db) }),
+  );
+
+  // Demo only: pretend a week has passed since first contact. Outcomes are simulated and marked so.
+  app.post('/api/demo/simulate-week', async (c) => {
+    if (deps.environment !== 'demo') return c.json({ error: 'Simulation only exists in the demo environment.' }, 404);
+    return c.json(await simulateWeek(deps));
+  });
 
   // Retry of an approved proposal whose write or verification failed.
   app.post('/api/proposals/:id/execute', async (c) => c.json(await executeProposal(deps, { proposalId: c.req.param('id') })));

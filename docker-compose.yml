@@ -31,6 +31,9 @@ services:
       DATABASE_URL: postgres://gtm:gtm@postgres:5432/gtm_demo
       OTLP_TRACES_URL: http://phoenix:6006/v1/traces
       PORT: "8787"
+      # Start with the synthetic scenario: proposals waiting for approval.
+      DEMO_SEED: "1"
+      DATA_DIR: /repo/data
     ports: ["127.0.0.1:8787:8787"]
     depends_on:
       postgres: { condition: service_healthy }

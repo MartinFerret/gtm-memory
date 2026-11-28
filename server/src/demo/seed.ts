@@ -1,0 +1,77 @@
+import { readFile } from 'node:fs/promises';
+import type pg from 'pg';
+import { qualifyLead } from '../decision/qualify-lead.ts';
+import { assertSyntheticOnly, type Environment } from '../environment.ts';
+import { EXTRACTION_PROMPT_VERSION, extractFacts } from '../extraction/extract-facts.ts';
+import { recordFirstOutbound, runDueOutcomeChecks } from '../measurement/outcomes.ts';
+import { updateMemory } from '../memory/update-memory.ts';
+import type { Clock } from '../ports/clock.ts';
+import type { Crm } from '../ports/crm.ts';
+import { fakeLeadSource } from '../ports/lead-source.ts';
+import type { StructuredModel } from '../ports/model.ts';
+import { demoObserver } from '../ports/outcome-observer.ts';
+
+export const demoFixtures = new URL('../../fixtures/demo/', import.meta.url);
+
+export interface DemoDeps {
+  db: pg.Pool;
+  crm: Crm;
+  clock: Clock;
+  environment: Environment;
+  model: StructuredModel;
+  dataDir: string;
+}
+
+/**
+ * Plays the first half of the loop on synthetic data, through the real workflows: cached
+ * leads become accounts, a call note becomes proven facts, memory is updated, and the
+ * qualified lead gets proposals that wait for a human. Running it again changes nothing.
+ */
+export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; facts: number; proposals: number }> {
+  assertSyntheticOnly(deps.environment, 'demo seed');
+
+  await deps.db.query(
+    `insert into approach (segment, angle, channel, applies_to)
+     values ('Boulangerie sans site', 'Horaires introuvables en ligne', 'email', '{"sectorIncludes": ["boulangerie"], "hasWebsite": false}')
+     on conflict (segment, angle, channel) do nothing`,
+  );
+
+  const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] };
+  await ingestLeadsOnce(deps, leads);
+
+  const note = await readFile(new URL('call-boulangerie-durand.txt', demoFixtures), 'utf8');
+  const known = await deps.db.query(`select 1 from source where kind = 'call_transcript'`);
+  if (known.rowCount === 0) {
+    const extraction = await extractFacts(deps, { kind: 'call_transcript', raw: note });
+    await updateMemory(deps, {
+      accountId: extraction.accountId, sourceId: extraction.sourceId, sourceDate: extraction.sourceDate,
+      authority: 'model_extraction', candidates: extraction.candidates, model: extraction.model, promptVersion: EXTRACTION_PROMPT_VERSION,
+    });
+  }
+
+  const treated = await deps.db.query<{ id: string }>(`select id from account where arm = 'treatment' order by created_at, id`);
+  for (const { id } of treated.rows) await qualifyLead(deps, { accountId: id });
+
+  const count = async (table: string) => Number((await deps.db.query(`select count(*) from ${table}`)).rows[0].count);
+  return { accounts: await count('account'), facts: await count('fact where superseded_at is null'), proposals: await count('proposal') };
+}
+
+async function ingestLeadsOnce(deps: DemoDeps, leads: { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] }) {
+  const { ingestLeads } = await import('../sources/ingest-leads.ts');
+  await ingestLeads(
+    { ...deps, leadSource: fakeLeadSource({ costUsd: leads.costUsd, items: leads.items, providerRunId: 'synthetic-demo-run' }) },
+    { actor: leads.actor, input: leads.input },
+  );
+}
+
+/**
+ * Plays the second half: pretends every account was first contacted a week ago, then
+ * measures. Outcomes are drawn from a hash, not observed, and are marked simulated everywhere.
+ */
+export async function simulateWeek(deps: Pick<DemoDeps, 'db' | 'clock' | 'environment'>): Promise<{ measured: number }> {
+  assertSyntheticOnly(deps.environment, 'demo outcome simulation');
+  const weekAgo = new Date(deps.clock.now().getTime() - 7 * 86_400_000);
+  const accounts = await deps.db.query<{ id: string }>('select id from account where first_outbound_at is null');
+  for (const { id } of accounts.rows) await recordFirstOutbound(deps, { accountId: id, at: weekAgo });
+  return runDueOutcomeChecks({ ...deps, observer: demoObserver() });
+}

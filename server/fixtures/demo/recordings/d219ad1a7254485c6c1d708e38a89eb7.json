@@ -1,0 +1,15 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 384,
+    "outputTokens": 74
+  },
+  "object": {
+    "operation": "ignore",
+    "targets": [
+      0
+    ],
+    "reason": "The new fact states the same information as the existing fact that the business has no website."
+  }
+}

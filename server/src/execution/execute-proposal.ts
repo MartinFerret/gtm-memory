@@ -159,9 +159,10 @@ export async function executeProposal(deps: ExecutionDeps, input: { proposalId: 
           readBack = async () => {
             const deal = await deps.crm.findDeal(proposal.account_id);
             const note = await deps.crm.findDealNote(proposal.account_id, proposal.id);
-            return deal ? { ...deal, note: note?.body ?? null } : null;
+            // A CRM may reformat a note body. What must survive is the line that carries the trace.
+            return deal ? { ...deal, noteCarriesTrace: traceId ? (note?.body.includes(`gtm-trace: ${traceId}`) ?? false) : note !== null } : null;
           };
-          if (traceId) expected.note = noteBody;
+          expected.noteCarriesTrace = true;
         }
       } catch (error) {
         expected ??= {};
