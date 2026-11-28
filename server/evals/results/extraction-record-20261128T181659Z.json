@@ -1,0 +1,1312 @@
+{
+  "runId": "extraction-record-20261128T181659Z",
+  "mode": "record",
+  "model": "openai/gpt-oss-20b",
+  "promptVersion": "extract-facts/2",
+  "cases": 10,
+  "requests": 10,
+  "inputTokens": 11186,
+  "outputTokens": 5206,
+  "tokensPerRequest": 1639.2,
+  "rejectedByProofCheck": 0,
+  "score": {
+    "byType": {
+      "icp_attribute": {
+        "truePositives": 19,
+        "falsePositives": 3,
+        "falseNegatives": 1,
+        "precision": 0.8636363636363636,
+        "recall": 0.95
+      },
+      "budget": {
+        "truePositives": 5,
+        "falsePositives": 1,
+        "falseNegatives": 0,
+        "precision": 0.8333333333333334,
+        "recall": 1
+      },
+      "decision_maker": {
+        "truePositives": 4,
+        "falsePositives": 1,
+        "falseNegatives": 1,
+        "precision": 0.8,
+        "recall": 0.8
+      },
+      "next_step": {
+        "truePositives": 7,
+        "falsePositives": 2,
+        "falseNegatives": 1,
+        "precision": 0.7777777777777778,
+        "recall": 0.875
+      },
+      "objection": {
+        "truePositives": 4,
+        "falsePositives": 0,
+        "falseNegatives": 2,
+        "precision": 1,
+        "recall": 0.6666666666666666
+      },
+      "status": {
+        "truePositives": 1,
+        "falsePositives": 1,
+        "falseNegatives": 4,
+        "precision": 0.5,
+        "recall": 0.2
+      },
+      "buying_reason": {
+        "truePositives": 4,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    },
+    "weightedPrecision": 0.8260869565217391,
+    "weightedRecall": 0.8,
+    "cases": 10
+  },
+  "perCase": [
+    {
+      "id": "01-boulangerie-sans-site",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "On est une boulangerie de quartier"
+          },
+          "valueText": "On est une boulangerie de quartier",
+          "segmentOrdinal": 1,
+          "quote": "On est une boulangerie de quartier",
+          "quoteStart": 14,
+          "quoteEnd": 48,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "on est trois avec mon mari et l'apprentie"
+          },
+          "valueText": "on est trois avec mon mari et l'apprentie",
+          "segmentOrdinal": 1,
+          "quote": "on est trois avec mon mari et l'apprentie",
+          "quoteStart": 50,
+          "quoteEnd": 91,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "value": {
+            "text": "on n'a pas de site"
+          },
+          "valueText": "on n'a pas de site",
+          "segmentOrdinal": 3,
+          "quote": "Non, on n'a pas de site",
+          "quoteStart": 0,
+          "quoteEnd": 23,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "online_presence",
+          "value": {
+            "text": "juste une page Facebook que ma nièce tient à jour"
+          },
+          "valueText": "juste une page Facebook que ma nièce tient à jour",
+          "segmentOrdinal": 3,
+          "quote": "juste une page Facebook que ma nièce tient à jour",
+          "quoteStart": 25,
+          "quoteEnd": 74,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 1500,
+            "currency": "EUR",
+            "text": "Pas plus de 1500 euros"
+          },
+          "valueText": "Pas plus de 1500 euros",
+          "segmentOrdinal": 5,
+          "quote": "Pas plus de 1500 euros",
+          "quoteStart": 0,
+          "quoteEnd": 22,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "decision_maker",
+          "attribute": "decision_maker",
+          "value": {
+            "name": "Gérard",
+            "text": "c'est mon mari, Gérard, qui décide pour les dépenses"
+          },
+          "valueText": "c'est mon mari, Gérard, qui décide pour les dépenses",
+          "segmentOrdinal": 5,
+          "quote": "c'est mon mari, Gérard, qui décide pour les dépenses",
+          "quoteStart": 42,
+          "quoteEnd": 94,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Je vous rappelle mardi prochain avec une proposition",
+            "dueText": "mardi prochain",
+            "dueDate": "2026-11-10"
+          },
+          "valueText": "Je vous rappelle mardi prochain avec une proposition",
+          "segmentOrdinal": 6,
+          "quote": "Je vous rappelle mardi prochain avec une proposition",
+          "quoteStart": 9,
+          "quoteEnd": 61,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "D'accord, mardi ça me va",
+            "dueText": "mardi",
+            "dueDate": "2026-11-03"
+          },
+          "valueText": "D'accord, mardi ça me va",
+          "segmentOrdinal": 7,
+          "quote": "D'accord, mardi ça me va",
+          "quoteStart": 0,
+          "quoteEnd": 24,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Durand",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 1,
+          "evidence": "boulangerie"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 1,
+          "evidence": "on est trois"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "segment": 3,
+          "evidence": "on n'a pas de site"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "online_presence",
+          "segment": 3,
+          "evidence": "page Facebook"
+        },
+        {
+          "type": "budget",
+          "segment": 5,
+          "evidence": "1500 euros",
+          "amount": 1500
+        },
+        {
+          "type": "decision_maker",
+          "segment": 5,
+          "evidence": [
+            "Gérard",
+            "c'est mon mari"
+          ],
+          "name": "Gérard"
+        },
+        {
+          "type": "next_step",
+          "segment": [
+            6,
+            7
+          ],
+          "evidence": [
+            "rappelle mardi prochain",
+            "mardi ça me va"
+          ],
+          "dueDate": "2026-11-10"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "02-plombier-deja-echaude",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "Je suis plombier"
+          },
+          "valueText": "Je suis plombier",
+          "segmentOrdinal": 3,
+          "quote": "Je suis plombier",
+          "quoteStart": 69,
+          "quoteEnd": 85,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Lefèvre",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "je travaille seul"
+          },
+          "valueText": "je travaille seul",
+          "segmentOrdinal": 3,
+          "quote": "je travaille seul",
+          "quoteStart": 87,
+          "quoteEnd": 104,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Lefèvre",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "online_presence",
+          "value": {
+            "text": "Google Maps"
+          },
+          "valueText": "Google Maps",
+          "segmentOrdinal": 3,
+          "quote": "Google Maps",
+          "quoteStart": 56,
+          "quoteEnd": 67,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Lefèvre",
+          "confidence": 1
+        },
+        {
+          "type": "objection",
+          "attribute": "objection",
+          "value": {
+            "text": "j'ai déjà trop de travail"
+          },
+          "valueText": "j'ai déjà trop de travail",
+          "segmentOrdinal": 5,
+          "quote": "j'ai déjà trop de travail",
+          "quoteStart": 17,
+          "quoteEnd": 42,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Lefèvre",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Rappelez-moi dans six mois",
+            "dueText": "dans six mois",
+            "dueDate": "2027-05-05"
+          },
+          "valueText": "Rappelez-moi dans six mois",
+          "segmentOrdinal": 5,
+          "quote": "Rappelez-moi dans six mois",
+          "quoteStart": 44,
+          "quoteEnd": 70,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Lefèvre",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "segment": 1,
+          "evidence": [
+            "il est toujours en ligne",
+            "payé 3000 euros pour un site"
+          ]
+        },
+        {
+          "type": "objection",
+          "segment": 1,
+          "evidence": "ça ne m'a rien rapporté"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 3,
+          "evidence": "plombier"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 3,
+          "evidence": "je travaille seul"
+        },
+        {
+          "type": "objection",
+          "segment": 5,
+          "evidence": "trop de travail"
+        },
+        {
+          "type": "status",
+          "segment": "any",
+          "evidence": "Franchement non",
+          "stage": "not_interested"
+        },
+        {
+          "type": "next_step",
+          "segment": 5,
+          "evidence": "Rappelez-moi dans six mois",
+          "dueDate": "2027-05-05"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "03-coiffure-prete-a-signer",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "je suis seule gérante du salon"
+          },
+          "valueText": "je suis seule gérante du salon",
+          "segmentOrdinal": 3,
+          "quote": "Je suis seule gérante du salon",
+          "quoteStart": 10,
+          "quoteEnd": 40,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Benali",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "salon"
+          },
+          "valueText": "salon",
+          "segmentOrdinal": 3,
+          "quote": "Je suis seule gérante du salon",
+          "quoteStart": 10,
+          "quoteEnd": 40,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Benali",
+          "confidence": 1
+        },
+        {
+          "type": "buying_reason",
+          "attribute": "buying_reason",
+          "value": {
+            "text": "Mes clientes me demandent sans arrêt si on peut réserver en ligne"
+          },
+          "valueText": "Mes clientes me demandent sans arrêt si on peut réserver en ligne",
+          "segmentOrdinal": 1,
+          "quote": "Mes clientes me demandent sans arrêt si on peut réserver en ligne",
+          "quoteStart": 62,
+          "quoteEnd": 127,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Benali",
+          "confidence": 1
+        },
+        {
+          "type": "decision_maker",
+          "attribute": "decision_maker",
+          "value": {
+            "name": "je",
+            "text": "je suis seule gérante du salon, donc c'est moi qui signe"
+          },
+          "valueText": "je suis seule gérante du salon, donc c'est moi qui signe",
+          "segmentOrdinal": 3,
+          "quote": "Je suis seule gérante du salon, donc c'est moi qui signe",
+          "quoteStart": 10,
+          "quoteEnd": 66,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Benali",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 1200,
+            "currency": "EUR",
+            "text": "On partait sur 1200 euros, mise en ligne comprise"
+          },
+          "valueText": "On partait sur 1200 euros, mise en ligne comprise",
+          "segmentOrdinal": 2,
+          "quote": "On partait sur 1200 euros, mise en ligne comprise",
+          "quoteStart": 33,
+          "quoteEnd": 82,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Je vous envoie le devis après-demain",
+            "dueText": "après-demain",
+            "dueDate": "2026-11-11"
+          },
+          "valueText": "Je vous envoie le devis après-demain",
+          "segmentOrdinal": 4,
+          "quote": "Je vous envoie le devis après-demain",
+          "quoteStart": 9,
+          "quoteEnd": 45,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "status",
+          "attribute": "status",
+          "value": {
+            "stage": "curious",
+            "text": "J'ai regardé votre maquette, elle me plaît beaucoup"
+          },
+          "valueText": "J'ai regardé votre maquette, elle me plaît beaucoup",
+          "segmentOrdinal": 1,
+          "quote": "J'ai regardé votre maquette, elle me plaît beaucoup",
+          "quoteStart": 9,
+          "quoteEnd": 60,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Benali",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "buying_reason",
+          "segment": 1,
+          "evidence": "réserver en ligne"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 3,
+          "evidence": "salon"
+        },
+        {
+          "type": "decision_maker",
+          "segment": 3,
+          "evidence": [
+            "c'est moi qui signe",
+            "seule gérante"
+          ],
+          "name": "Benali"
+        },
+        {
+          "type": "status",
+          "segment": "any",
+          "evidence": "Ça me va",
+          "stage": "ready_to_buy"
+        },
+        {
+          "type": "next_step",
+          "segment": 4,
+          "evidence": "envoie le devis après-demain",
+          "dueDate": "2026-11-11"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "04-faux-numero",
+      "predicted": [],
+      "expected": [],
+      "rejections": []
+    },
+    {
+      "id": "05-garage-deux-decideurs",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "On est un garage indépendant"
+          },
+          "valueText": "On est un garage indépendant",
+          "segmentOrdinal": 1,
+          "quote": "On est un garage indépendant",
+          "quoteStart": 20,
+          "quoteEnd": 48,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "huit salariés"
+          },
+          "valueText": "huit salariés",
+          "segmentOrdinal": 1,
+          "quote": "huit salariés",
+          "quoteStart": 50,
+          "quoteEnd": 63,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "value": {
+            "text": "On a un site"
+          },
+          "valueText": "On a un site",
+          "segmentOrdinal": 1,
+          "quote": "On a un site",
+          "quoteStart": 65,
+          "quoteEnd": 77,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "buying_reason",
+          "attribute": "buying_reason",
+          "value": {
+            "text": "il ne s'affiche pas bien sur téléphone"
+          },
+          "valueText": "il ne s'affiche pas bien sur téléphone",
+          "segmentOrdinal": 1,
+          "quote": "il ne s'affiche pas bien sur téléphone",
+          "quoteStart": 102,
+          "quoteEnd": 140,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "decision_maker",
+          "attribute": "decision_maker",
+          "value": {
+            "name": "Claire Morel",
+            "text": "Claire Morel"
+          },
+          "valueText": "Claire Morel",
+          "segmentOrdinal": 5,
+          "quote": "Claire Morel",
+          "quoteStart": 14,
+          "quoteEnd": 26,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 2500,
+            "currency": "EUR",
+            "text": "2500 euros maximum"
+          },
+          "valueText": "2500 euros maximum",
+          "segmentOrdinal": 3,
+          "quote": "2500 euros maximum",
+          "quoteStart": 67,
+          "quoteEnd": 85,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Jeudi en huit",
+            "dueText": "Jeudi en huit",
+            "dueDate": "2026-11-19"
+          },
+          "valueText": "Jeudi en huit",
+          "segmentOrdinal": 7,
+          "quote": "Jeudi en huit",
+          "quoteStart": 0,
+          "quoteEnd": 13,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Petit",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 1,
+          "evidence": "garage"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 1,
+          "evidence": "huit salariés"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "segment": 1,
+          "evidence": "On a un site"
+        },
+        {
+          "type": "buying_reason",
+          "segment": 1,
+          "evidence": [
+            "ne s'affiche pas bien sur téléphone",
+            "il date de 2015"
+          ]
+        },
+        {
+          "type": "status",
+          "segment": "any",
+          "evidence": "devis d'une autre agence",
+          "stage": "evaluating"
+        },
+        {
+          "type": "budget",
+          "segment": 3,
+          "evidence": "2500 euros",
+          "amount": 2500
+        },
+        {
+          "type": "decision_maker",
+          "segment": 5,
+          "evidence": [
+            "Claire Morel",
+            "Rien ne se signe sans elle"
+          ],
+          "name": "Claire Morel"
+        },
+        {
+          "type": "next_step",
+          "segment": [
+            6,
+            7
+          ],
+          "evidence": [
+            "démonstration",
+            "Jeudi en huit"
+          ],
+          "dueDate": "2026-11-19"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "06-fleuriste-debordee",
+      "predicted": [
+        {
+          "type": "buying_reason",
+          "attribute": "buying_reason",
+          "value": {
+            "text": "l'idée de vendre des bouquets en ligne m'intéresse"
+          },
+          "valueText": "l'idée de vendre des bouquets en ligne m'intéresse",
+          "segmentOrdinal": 1,
+          "quote": "l'idée de vendre des bouquets en ligne m'intéresse",
+          "quoteStart": 68,
+          "quoteEnd": 118,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Roche",
+          "confidence": 1
+        },
+        {
+          "type": "objection",
+          "attribute": "objection",
+          "value": {
+            "text": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée"
+          },
+          "valueText": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée",
+          "segmentOrdinal": 3,
+          "quote": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée",
+          "quoteStart": 0,
+          "quoteEnd": 73,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Roche",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Rappelez-moi dans quinze jours, ce sera plus calme",
+            "dueText": "dans quinze jours",
+            "dueDate": "2026-12-01"
+          },
+          "valueText": "Rappelez-moi dans quinze jours, ce sera plus calme",
+          "segmentOrdinal": 5,
+          "quote": "Rappelez-moi dans quinze jours, ce sera plus calme",
+          "quoteStart": 0,
+          "quoteEnd": 50,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Roche",
+          "confidence": 1
+        },
+        {
+          "type": "status",
+          "attribute": "status",
+          "value": {
+            "stage": "curious",
+            "text": "l'idée de vendre des bouquets en ligne m'intéresse"
+          },
+          "valueText": "l'idée de vendre des bouquets en ligne m'intéresse",
+          "segmentOrdinal": 1,
+          "quote": "l'idée de vendre des bouquets en ligne m'intéresse",
+          "quoteStart": 68,
+          "quoteEnd": 118,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Roche",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "buying_reason",
+          "segment": 1,
+          "evidence": "vendre des bouquets en ligne"
+        },
+        {
+          "type": "status",
+          "segment": "any",
+          "evidence": "m'intéresse",
+          "stage": "curious"
+        },
+        {
+          "type": "objection",
+          "segment": 3,
+          "evidence": [
+            "ne pas avoir le temps",
+            "déjà débordée"
+          ]
+        },
+        {
+          "type": "next_step",
+          "segment": 5,
+          "evidence": "Rappelez-moi dans quinze jours",
+          "dueDate": "2026-12-01"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "07-restaurant-budget-revu",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "le prospect est un restaurant"
+          },
+          "valueText": "le prospect est un restaurant",
+          "segmentOrdinal": 1,
+          "quote": "restaurant",
+          "quoteStart": 15,
+          "quoteEnd": 25,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Garcia",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "le prospect a quarante couverts"
+          },
+          "valueText": "le prospect a quarante couverts",
+          "segmentOrdinal": 1,
+          "quote": "quarante couverts",
+          "quoteStart": 29,
+          "quoteEnd": 46,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Garcia",
+          "confidence": 1
+        },
+        {
+          "type": "buying_reason",
+          "attribute": "buying_reason",
+          "value": {
+            "text": "les gens ne trouvent pas nos horaires sur internet"
+          },
+          "valueText": "les gens ne trouvent pas nos horaires sur internet",
+          "segmentOrdinal": 1,
+          "quote": "les gens ne trouvent pas nos horaires sur internet",
+          "quoteStart": 50,
+          "quoteEnd": 100,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Garcia",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 2000,
+            "currency": "EUR",
+            "text": "le prospect peut monter à 2000 euros si la réservation en ligne est incluse"
+          },
+          "valueText": "le prospect peut monter à 2000 euros si la réservation en ligne est incluse",
+          "segmentOrdinal": 3,
+          "quote": "2000 euros",
+          "quoteStart": 46,
+          "quoteEnd": 56,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Garcia",
+          "confidence": 1
+        },
+        {
+          "type": "decision_maker",
+          "attribute": "decision_maker",
+          "value": {
+            "name": "M. Garcia",
+            "text": "le prospect décide"
+          },
+          "valueText": "le prospect décide",
+          "segmentOrdinal": 5,
+          "quote": "C'est moi",
+          "quoteStart": 0,
+          "quoteEnd": 9,
+          "speakerRole": "prospect",
+          "speakerLabel": "M. Garcia",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "le prochain rendez‑vous est vendredi à 15 heures",
+            "dueText": "vendredi à 15 heures",
+            "dueDate": "2026-11-20"
+          },
+          "valueText": "le prochain rendez‑vous est vendredi à 15 heures",
+          "segmentOrdinal": 6,
+          "quote": "vendredi à 15 heures",
+          "quoteStart": 30,
+          "quoteEnd": 50,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 1,
+          "evidence": "restaurant"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 1,
+          "evidence": "quarante couverts"
+        },
+        {
+          "type": "buying_reason",
+          "segment": 1,
+          "evidence": "ne trouvent pas nos horaires"
+        },
+        {
+          "type": "budget",
+          "segment": 3,
+          "evidence": "2000 euros",
+          "amount": 2000
+        },
+        {
+          "type": "decision_maker",
+          "segment": 5,
+          "evidence": [
+            "C'est moi",
+            "à mon nom"
+          ],
+          "name": "Garcia"
+        },
+        {
+          "type": "next_step",
+          "segment": 6,
+          "evidence": "passe vous voir vendredi",
+          "dueDate": "2026-11-20"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "08-cabinet-sous-contrat",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "On est un cabinet comptable"
+          },
+          "valueText": "On est un cabinet comptable",
+          "segmentOrdinal": 1,
+          "quote": "On est un cabinet comptable",
+          "quoteStart": 9,
+          "quoteEnd": 36,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Nguyen",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "douze collaborateurs"
+          },
+          "valueText": "douze collaborateurs",
+          "segmentOrdinal": 1,
+          "quote": "douze collaborateurs",
+          "quoteStart": 38,
+          "quoteEnd": 58,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Nguyen",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "value": {
+            "text": "Notre site est géré par une agence à Lyon"
+          },
+          "valueText": "Notre site est géré par une agence à Lyon",
+          "segmentOrdinal": 1,
+          "quote": "Notre site est géré par une agence à Lyon",
+          "quoteStart": 60,
+          "quoteEnd": 101,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Nguyen",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "current_tools",
+          "value": {
+            "text": "Notre site est géré par une agence à Lyon"
+          },
+          "valueText": "Notre site est géré par une agence à Lyon",
+          "segmentOrdinal": 1,
+          "quote": "Notre site est géré par une agence à Lyon",
+          "quoteStart": 60,
+          "quoteEnd": 101,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Nguyen",
+          "confidence": 1
+        },
+        {
+          "type": "objection",
+          "attribute": "objection",
+          "value": {
+            "text": "Je ne vois pas de raison de changer"
+          },
+          "valueText": "Je ne vois pas de raison de changer",
+          "segmentOrdinal": 3,
+          "quote": "Je ne vois pas de raison de changer",
+          "quoteStart": 13,
+          "quoteEnd": 48,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Nguyen",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 1,
+          "evidence": "cabinet comptable"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 1,
+          "evidence": "douze collaborateurs"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "segment": 1,
+          "evidence": "Notre site est géré par une agence"
+        },
+        {
+          "type": "objection",
+          "segment": 1,
+          "evidence": "contrat jusqu'en 2028"
+        },
+        {
+          "type": "objection",
+          "segment": 3,
+          "evidence": "pas de raison de changer"
+        },
+        {
+          "type": "status",
+          "segment": "any",
+          "evidence": [
+            "pas de raison de changer",
+            "Tout à fait"
+          ],
+          "stage": "not_interested"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "09-menuisier-compte-rendu",
+      "predicted": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "value": {
+            "text": "Il est menuisier"
+          },
+          "valueText": "Il est menuisier",
+          "segmentOrdinal": 0,
+          "quote": "menuisier",
+          "quoteStart": 29,
+          "quoteEnd": 38,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "value": {
+            "text": "Il travaille avec son fils, ils sont deux"
+          },
+          "valueText": "Il travaille avec son fils, ils sont deux",
+          "segmentOrdinal": 0,
+          "quote": "ils sont deux",
+          "quoteStart": 80,
+          "quoteEnd": 93,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "value": {
+            "text": "Il n'a pas de site"
+          },
+          "valueText": "Il n'a pas de site",
+          "segmentOrdinal": 1,
+          "quote": "Il n'a pas de site",
+          "quoteStart": 0,
+          "quoteEnd": 18,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "location",
+          "value": {
+            "text": "Il est à Testville"
+          },
+          "valueText": "Il est à Testville",
+          "segmentOrdinal": 0,
+          "quote": "Testville",
+          "quoteStart": 41,
+          "quoteEnd": 50,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 800,
+            "currency": "EUR",
+            "text": "Il peut mettre 800 euros, pas plus"
+          },
+          "valueText": "Il peut mettre 800 euros, pas plus",
+          "segmentOrdinal": 2,
+          "quote": "800 euros",
+          "quoteStart": 25,
+          "quoteEnd": 34,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "Je le rappelle lundi prochain",
+            "dueText": "lundi prochain",
+            "dueDate": "2026-11-23"
+          },
+          "valueText": "Je le rappelle lundi prochain",
+          "segmentOrdinal": 3,
+          "quote": "lundi prochain",
+          "quoteStart": 36,
+          "quoteEnd": 50,
+          "speakerRole": "us",
+          "speakerLabel": "Martin",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "icp_attribute",
+          "attribute": "sector",
+          "segment": 0,
+          "evidence": "menuisier"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "location",
+          "segment": 0,
+          "evidence": "Testville"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "company_size",
+          "segment": 0,
+          "evidence": "ils sont deux"
+        },
+        {
+          "type": "icp_attribute",
+          "attribute": "has_website",
+          "segment": 1,
+          "evidence": "Il n'a pas de site"
+        },
+        {
+          "type": "budget",
+          "segment": 2,
+          "evidence": "800 euros",
+          "amount": 800
+        },
+        {
+          "type": "next_step",
+          "segment": 3,
+          "evidence": "rappelle lundi prochain",
+          "dueDate": "2026-11-23"
+        }
+      ],
+      "rejections": []
+    },
+    {
+      "id": "10-opticienne-pere-decideur",
+      "predicted": [
+        {
+          "type": "objection",
+          "attribute": "objection",
+          "value": {
+            "text": "C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros."
+          },
+          "valueText": "C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros.",
+          "segmentOrdinal": 1,
+          "quote": "C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros.",
+          "quoteStart": 5,
+          "quoteEnd": 71,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Lambert",
+          "confidence": 1
+        },
+        {
+          "type": "budget",
+          "attribute": "budget",
+          "value": {
+            "amount": 1000,
+            "currency": "EUR",
+            "text": "je pensais plutôt à 1000 euros"
+          },
+          "valueText": "je pensais plutôt à 1000 euros",
+          "segmentOrdinal": 1,
+          "quote": "je pensais plutôt à 1000 euros",
+          "quoteStart": 40,
+          "quoteEnd": 70,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Lambert",
+          "confidence": 1
+        },
+        {
+          "type": "decision_maker",
+          "attribute": "decision_maker",
+          "value": {
+            "name": "Henri Lambert",
+            "text": "C'est lui qui tranchera."
+          },
+          "valueText": "C'est lui qui tranchera.",
+          "segmentOrdinal": 3,
+          "quote": "C'est lui qui tranchera.",
+          "quoteStart": 54,
+          "quoteEnd": 78,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Lambert",
+          "confidence": 1
+        },
+        {
+          "type": "next_step",
+          "attribute": "next_step",
+          "value": {
+            "text": "je vous donne une réponse d'ici deux semaines",
+            "dueText": "d'ici deux semaines",
+            "dueDate": "2026-12-04"
+          },
+          "valueText": "je vous donne une réponse d'ici deux semaines",
+          "segmentOrdinal": 5,
+          "quote": "je vous donne une réponse d'ici deux semaines",
+          "quoteStart": 5,
+          "quoteEnd": 50,
+          "speakerRole": "prospect",
+          "speakerLabel": "Mme Lambert",
+          "confidence": 1
+        }
+      ],
+      "expected": [
+        {
+          "type": "objection",
+          "segment": 1,
+          "evidence": "plus que ce que j'imaginais"
+        },
+        {
+          "type": "budget",
+          "segment": 1,
+          "evidence": "1000 euros",
+          "amount": 1000
+        },
+        {
+          "type": "decision_maker",
+          "segment": 3,
+          "evidence": [
+            "Henri Lambert",
+            "C'est lui qui tranchera"
+          ],
+          "name": "Henri Lambert"
+        },
+        {
+          "type": "next_step",
+          "segment": 5,
+          "evidence": "réponse d'ici deux semaines",
+          "dueDate": "2026-12-04"
+        }
+      ],
+      "rejections": []
+    }
+  ]
+}

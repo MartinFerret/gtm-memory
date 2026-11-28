@@ -7,26 +7,33 @@ import { tracer } from '../telemetry.ts';
 import { modelOutput, type Candidate, type FactValue, type ModelFact, type Rejection } from './candidate.ts';
 import { resolveRelativeDate } from './dates.ts';
 
-export const EXTRACTION_PROMPT_VERSION = 'extract-facts/1';
+export const EXTRACTION_PROMPT_VERSION = 'extract-facts/2';
 
-const system = `You extract sales facts from a conversation between a seller ("us") and a prospect.
+const system = `You extract sales facts from a conversation between a seller ("us") and a prospect, or from the seller's own recap of a call.
 
 Rules:
-- Only extract what is said in the conversation. Never infer, never use outside knowledge.
-- Every fact needs a quote: words copied exactly from one segment, without changing a character. Give that segment's number.
+- Only extract what is stated. Never infer, never use outside knowledge. When in doubt, leave it out.
+- Every fact needs a quote: words copied from one segment, character for character. Give that segment's number.
 - Keep the quote short: the few words that prove the fact.
-- If nothing supports a fact, do not output it. An empty list is a valid answer.
+- An empty list is a valid answer.
 - Write "statement" in the language of the conversation.
-- confidence is how sure you are that the conversation states this fact: 1 for explicit, lower when implied.
+- confidence: 1 when stated outright, lower when implied.
+- In a recap, the seller reports what the prospect said: extract those facts about the prospect. The prospect is not their own decision maker unless the recap says who decides.
 
 Fact types:
-- icp_attribute: what kind of business this is. Set "attribute" to one of the allowed values.
-- objection: a reason the prospect gives against buying.
-- buying_reason: a reason the prospect gives for buying.
-- decision_maker: who decides. Set "person_name".
-- budget: an amount the prospect mentions. Set "amount" and "currency".
-- next_step: what was agreed to happen next. Set "date_text" to the date expression exactly as said, if any. Do not compute the date.
-- status: where the prospect stands. Set "stage".
+- icp_attribute: what kind of business the prospect runs. Set "attribute":
+  - sector: their trade (bakery, plumber, accounting firm).
+  - company_size: number of people, or another stated measure of size.
+  - has_website: whether they have their own website.
+  - online_presence: where they exist online apart from their own site (a Facebook page, a Google Maps listing).
+  - location: their town or area.
+  - current_tools: software or providers they use today.
+- objection: a reason the prospect gives against buying, or against changing.
+- buying_reason: a problem or wish the prospect states that the purchase would address.
+- decision_maker: the person who decides or must approve. Set "person_name". Only when the conversation says who decides.
+- budget: the amount the prospect says they can or will spend on this purchase. Not a price quoted by the seller, not a competitor's quote, not money already spent, not a figure the seller recalls.
+- next_step: what was agreed to happen next. Set "date_text" to the full date expression as said, including words like "dans" or "prochain" (for example "dans six mois", "mardi prochain"). Do not compute the date. One next step per agreed action.
+- status: where the prospect stands, only when their words make it clear: not_interested, curious, evaluating (comparing options), ready_to_buy, customer. Set "stage".
 
 Fields that do not apply to a fact's type are null.`;
 
@@ -139,16 +146,34 @@ async function storeSource(
   }
 }
 
+/**
+ * Same length as the input, with letter case and apostrophe or space variants folded, so a
+ * position found in it is a position in the original. A model that writes "je suis" for
+ * "Je suis", or a straight apostrophe for a curly one, is still quoting.
+ */
+function comparable(text: string): string {
+  return [...text]
+    .map((ch) => {
+      if (ch === '\u2019' || ch === '\u2018') return "'";
+      if (ch === '\u00a0' || ch === '\u202f') return ' ';
+      const lower = ch.toLowerCase();
+      return lower.length === ch.length ? lower : ch;
+    })
+    .join('');
+}
+
 /** Checks the proof and the type-specific fields. Returns a candidate, or why it was rejected. */
 export function toCandidate(fact: ModelFact, segments: ParsedSegment[], sourceDate: string): Candidate | Rejection {
   const reject = (reason: Rejection['reason'], detail: string): Rejection => ({ reason, detail, fact });
 
   const segment = segments.find((s) => s.ordinal === fact.segment);
   if (!segment) return reject('unknown_segment', `There is no segment ${fact.segment}.`);
-  const quote = fact.quote.trim();
-  if (!quote) return reject('empty_quote', 'A fact needs a quote.');
-  const quoteStart = segment.text.indexOf(quote);
-  if (quoteStart === -1) return reject('quote_not_in_segment', `Segment ${fact.segment} does not contain these exact words.`);
+  const claimed = fact.quote.trim();
+  if (!claimed) return reject('empty_quote', 'A fact needs a quote.');
+  const quoteStart = comparable(segment.text).indexOf(comparable(claimed));
+  if (quoteStart === -1) return reject('quote_not_in_segment', `Segment ${fact.segment} does not contain these words.`);
+  // What is stored is cut from the source itself, never the model's retyping of it.
+  const quote = segment.text.slice(quoteStart, quoteStart + claimed.length);
 
   const text = fact.statement.trim() || quote;
   let attribute: string = fact.type;
@@ -169,7 +194,11 @@ export function toCandidate(fact: ModelFact, segments: ParsedSegment[], sourceDa
       break;
     case 'next_step': {
       const dueText = fact.date_text?.trim() || null;
-      value = { text, dueText, dueDate: dueText ? resolveRelativeDate(dueText, sourceDate) : null };
+      // Models trim the expression ("six mois" for "dans six mois"): the quote still has all of it.
+      const dueDate = dueText
+        ? (resolveRelativeDate(dueText, sourceDate, { future: true }) ?? resolveRelativeDate(quote, sourceDate, { future: true }))
+        : null;
+      value = { text, dueText, dueDate };
       break;
     }
     case 'status':

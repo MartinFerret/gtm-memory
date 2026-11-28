@@ -103,6 +103,14 @@ describe('every candidate is proven by an exact quote', () => {
     expect(rejections.map((r) => r.reason)).toEqual(['quote_not_in_segment', 'quote_not_in_segment']);
   });
 
+  test('a quote that only differs by letter case or apostrophe style is accepted, and what is stored is the source text', async () => {
+    const { candidates, rejections } = await run([
+      fact({ type: 'objection', segment: 1, quote: 'on n\u2019a pas de site', statement: 'Pas de site' }),
+    ]);
+    expect(rejections).toEqual([]);
+    expect(candidates[0]!.quote).toBe("On n'a pas de site");
+  });
+
   test('a quote from another segment, an empty quote or an unknown segment is rejected', async () => {
     const { candidates, rejections } = await run([
       fact({ type: 'objection', segment: 0, quote: 'Pas plus de 1500 euros', statement: 'x' }),
@@ -134,6 +142,13 @@ describe('typed facts', () => {
       speakerRole: 'us',
       value: { dueDate: '2026-11-10', dueText: 'mardi prochain' },
     });
+  });
+
+  test('when the model trims the date expression, the date is resolved from the quote', async () => {
+    const { candidates } = await run([
+      fact({ type: 'next_step', segment: 4, quote: 'Je vous rappelle mardi prochain avec une proposition', statement: 'Rappeler', date_text: 'prochain' }),
+    ]);
+    expect(candidates[0]!.value).toMatchObject({ dueDate: '2026-11-10' });
   });
 
   test('a next step with a date that cannot be resolved keeps the words and no date', async () => {

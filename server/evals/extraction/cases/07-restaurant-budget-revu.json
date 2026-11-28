@@ -74,7 +74,10 @@
     {
       "type": "next_step",
       "segment": 6,
-      "evidence": "passe vous voir vendredi",
+      "evidence": [
+        "passe vous voir vendredi",
+        "vendredi à 15 heures"
+      ],
       "dueDate": "2026-11-20"
     }
   ]

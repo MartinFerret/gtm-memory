@@ -228,16 +228,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
   - Memory: 30 cases covering contradiction, change over time, authority conflict, duplicate company, staleness.
   - Actions: 8 cases graded on the final state of the HubSpot test account, with pass^k at k = 3.
 - CI replays recorded model responses: deterministic, free, and it catches regressions in our code, not in the model.
-- A live run goes against Groq at night. Budget, with per-request token figures that are estimates to be replaced by measured values in step 1:
-
-  | Suite | Cases × trials × calls | Requests | Est. tokens |
-  |---|---|---|---|
-  | Extraction | 40 × 1 × 1 | 40 | 100,000 |
-  | Memory | 30 × 1 × 1 | 30 | 45,000 |
-  | Actions (pass^3) | 8 × 3 × 2 | 48 | 96,000 |
-  | Total | | 118 | 241,000 |
-
-  Requests are 12 % of the 1,000 per day limit. Tokens are the binding limit: 241,000 exceeds 200,000 per day. The run is therefore split: extraction on one night (about 100,000 tokens), memory and actions on the next (about 141,000). The runner throttles to the 8,000 tokens per minute limit, reads real usage from each response, and stops before the daily cap. A single case must fit in one request under 8,000 tokens. The published limits are labelled "Developer plan"; the free-plan values must be confirmed in the Groq console.
+- A live run goes against Groq at night, inside a token budget. The figures and the split over two nights are in ADR 0014.
 - The same suites can run on the local model from the operator's machine, with no quota. Those results are reported separately in `docs/metrics.md`.
 - `docs/metrics.md` only contains numbers produced by a run, with the run identifier. No invented or rounded figure.
 

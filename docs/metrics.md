@@ -16,24 +16,51 @@ Opens are a debugging signal and are never reported as a result.
 
 ## Results
 
-### Memory: explicit update step against add-only (deterministic cases)
+All runs: `openai/gpt-oss-20b` on Groq, reasoning effort low, synthetic French cases. Result files are in `server/evals/results/`, named by run ID.
 
-Run `memory-deterministic-replay-20261128T180145Z`, 8 cases, no model involved. Result file: `server/evals/results/memory-deterministic-replay-20261128T180145Z.json`.
+### Extraction (10 cases, a development set)
 
-| Variant | Cases passed |
-|---|---|
-| Explicit update step (what the code ships) | 8 of 8 |
-| Add-only, resolved at read time | 6 of 8 |
+| Run | Instructions | Weighted precision | Weighted recall | Rejected by proof check | Tokens per request |
+|---|---|---|---|---|---|
+| `extraction-record-20261128T181321Z` | v1 | 0.7241 | 0.6632 | 1 | 1,442.2 |
+| `extraction-record-20261128T181659Z` | v2 | 0.8261 | 0.8000 | 0 | 1,639.2 |
+| Same answers as the second run, replayed after the weekday fix | v2 | 0.8587 | 0.8316 | 0 | (replay) |
 
-How to read it:
+Between the first and second run three things changed at once: two fixes in our code, corrected annotations, and new instructions. The gain cannot be attributed to one of them. See `docs/postmortems/2026-11-28-first-live-extraction-run.md`.
 
-- On the state of memory the two variants agree on all 8 cases: same current value, same history. A read rule "highest authority, then most recent" is enough for structured values.
-- The 2 cases add-only fails are the two where a lower authority contradicts a higher one. It keeps the right value and tells nobody that the sources disagree. This difference is by construction, not a measured surprise.
-- This run does not decide ADR 0004. The cases where the variants should really differ need judgement on free text (the same objection reworded, a next step pushed back, a decision maker replaced). There are 6 of them and they need a live model run, which has not happened yet.
+Per fact type, last row (true positives, false positives, missed):
 
-### Extraction
+| Type | TP | FP | Missed | Precision | Recall |
+|---|---|---|---|---|---|
+| icp_attribute | 19 | 3 | 1 | 0.8636 | 0.9500 |
+| budget | 5 | 1 | 0 | 0.8333 | 1.0000 |
+| decision_maker | 4 | 1 | 1 | 0.8000 | 0.8000 |
+| next_step | 8 | 1 | 0 | 0.8889 | 1.0000 |
+| objection | 4 | 0 | 2 | 1.0000 | 0.6667 |
+| status | 1 | 1 | 4 | 0.5000 | 0.2000 |
+| buying_reason | 4 | 0 | 0 | 1.0000 | 1.0000 |
 
-No recorded run yet. The eval has 10 annotated cases and its runner; the first live run needs a Groq key.
+What it says:
+
+- **Status is the weak point**: 1 found out of 5. After the instructions asked for explicit statements only, the model stopped guessing and now misses most of them.
+- **These 10 cases were read while changing the instructions.** They are a development set and overstate what to expect on new conversations. The 30 cases still to write will be reported separately.
+- 10 cases is too few for the per-type figures to be stable: one fact moves a type by 10 to 25 points.
+
+### Memory: explicit update step against add-only (14 cases)
+
+Run `memory-all-record-20261128T181802Z`.
+
+| Cases | Explicit update (shipped) | Add-only, resolved at read time |
+|---|---|---|
+| 8 deterministic, no model involved | 8 of 8 | 6 of 8 |
+| 6 needing judgement on free text | 5 of 6 | 3 of 6 |
+| Total | 13 of 14 | 9 of 14 |
+
+Details and the decision are in ADR 0004. The explicit step's one failure is a false conflict (J5). Two of add-only's five failures are by construction: it has no way to surface a conflict.
+
+### Actions
+
+No run yet.
 
 ## Known limits
 

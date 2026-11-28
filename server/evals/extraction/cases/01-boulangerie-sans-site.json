@@ -84,8 +84,14 @@
     },
     {
       "type": "next_step",
-      "segment": 6,
-      "evidence": "rappelle mardi prochain",
+      "segment": [
+        6,
+        7
+      ],
+      "evidence": [
+        "rappelle mardi prochain",
+        "mardi ça me va"
+      ],
       "dueDate": "2026-11-10"
     }
   ]

@@ -37,7 +37,9 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm --filter server typecheck
       - run: pnpm --filter server test
-      - name: Memory eval, deterministic cases
-        run: pnpm --filter server eval:memory
+      - name: Extraction eval, replayed, against its thresholds
+        run: pnpm --filter server eval:extraction
+      - name: Memory eval, all cases, replayed
+        run: pnpm --filter server eval:memory:all
       - run: pnpm --filter web exec ng test --watch=false
       - run: pnpm --filter web build

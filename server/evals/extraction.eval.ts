@@ -6,9 +6,8 @@
  */
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { groq } from '@ai-sdk/groq';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { aiSdkModel } from '../src/adapters/ai-sdk-model.ts';
+import { groqModel } from '../src/adapters/groq-model.ts';
 import { recordingModel, replayModel } from '../src/adapters/replay-model.ts';
 import { assertSyntheticOnly, type Environment } from '../src/environment.ts';
 import { budgetedModel } from '../src/evals/budget.ts';
@@ -27,7 +26,7 @@ const thresholdsFile = new URL('extraction/thresholds.json', here);
 
 function liveModel() {
   if (!process.env.GROQ_API_KEY) throw new Error('Recording needs GROQ_API_KEY in .env.');
-  const live = aiSdkModel(groq(process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b'), { recordContent: true });
+  const live = groqModel({ recordContent: true });
   return budgetedModel(live, {
     // Defaults leave a margin under Groq's published 8,000 per minute and 200,000 per day.
     tokensPerMinute: Number(process.env.EVAL_TOKENS_PER_MINUTE ?? 6400),
@@ -86,11 +85,11 @@ test(`extraction (${mode})`, async () => {
   );
   console.log(JSON.stringify({ ...report, score: { weightedPrecision: score.weightedPrecision, weightedRecall: score.weightedRecall } }, null, 2));
 
-  if (mode === 'record') {
-    // Only live runs produce numbers that may be quoted in docs/metrics.md.
-    await mkdir(new URL('results/', here), { recursive: true });
-    await writeFile(new URL(`results/${runId}.json`, here), `${JSON.stringify({ ...report, perCase: results }, null, 2)}\n`);
-  }
+  // Live runs are kept: they are the source of the numbers in docs/metrics.md.
+  // A replay only leaves its last result in a git-ignored folder, for reading.
+  const out = mode === 'record' ? new URL(`results/${runId}.json`, here) : new URL('.last/extraction-replay.json', here);
+  await mkdir(new URL('.', out), { recursive: true });
+  await writeFile(out, `${JSON.stringify({ ...report, perCase: results }, null, 2)}\n`);
 
   // Thresholds are set from a recorded run, never guessed. Until one exists, the eval only reports.
   if (existsSync(thresholdsFile)) {

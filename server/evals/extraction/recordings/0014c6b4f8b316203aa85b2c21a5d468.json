@@ -1,0 +1,77 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1157,
+    "outputTokens": 700
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "Je suis plombier",
+        "statement": "Je suis plombier",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "je travaille seul",
+        "statement": "je travaille seul",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "Google Maps",
+        "statement": "Google Maps",
+        "attribute": "online_presence",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "objection",
+        "segment": 5,
+        "quote": "j'ai déjà trop de travail",
+        "statement": "j'ai déjà trop de travail",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 5,
+        "quote": "Rappelez-moi dans six mois",
+        "statement": "Rappelez-moi dans six mois",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "dans six mois",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

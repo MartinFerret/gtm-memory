@@ -1,0 +1,15 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 391,
+    "outputTokens": 114
+  },
+  "object": {
+    "operation": "invalidate",
+    "targets": [
+      0
+    ],
+    "reason": "The new fact states that the client requests no call for a month, which contradicts the existing fact that a call is scheduled for Tuesday."
+  }
+}

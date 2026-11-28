@@ -1,0 +1,11 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1024,
+    "outputTokens": 20
+  },
+  "object": {
+    "facts": []
+  }
+}

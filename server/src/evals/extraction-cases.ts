@@ -15,7 +15,7 @@ const caseFile = z.object({
     z.object({
       type: z.enum(factTypes),
       attribute: z.string().optional(),
-      segment: z.number().int(),
+      segment: z.union([z.number().int(), z.array(z.number().int()).min(1), z.literal('any')]),
       evidence: z.union([z.string(), z.array(z.string()).min(1)]),
       amount: z.number().optional(),
       dueDate: z.string().nullable().optional(),

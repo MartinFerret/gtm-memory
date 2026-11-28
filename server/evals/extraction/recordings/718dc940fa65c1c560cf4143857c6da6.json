@@ -1,0 +1,64 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1110,
+    "outputTokens": 403
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "objection",
+        "segment": 1,
+        "quote": "C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros.",
+        "statement": "C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros.",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 1,
+        "quote": "je pensais plutôt à 1000 euros",
+        "statement": "je pensais plutôt à 1000 euros",
+        "attribute": null,
+        "person_name": null,
+        "amount": 1000,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 3,
+        "quote": "C'est lui qui tranchera.",
+        "statement": "C'est lui qui tranchera.",
+        "attribute": null,
+        "person_name": "Henri Lambert",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 5,
+        "quote": "je vous donne une réponse d'ici deux semaines",
+        "statement": "je vous donne une réponse d'ici deux semaines",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "d'ici deux semaines",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

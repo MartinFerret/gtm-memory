@@ -39,7 +39,10 @@
       "type": "icp_attribute",
       "attribute": "has_website",
       "segment": 1,
-      "evidence": "il est toujours en ligne"
+      "evidence": [
+        "il est toujours en ligne",
+        "payé 3000 euros pour un site"
+      ]
     },
     {
       "type": "objection",
@@ -65,7 +68,7 @@
     },
     {
       "type": "status",
-      "segment": 5,
+      "segment": "any",
       "evidence": "Franchement non",
       "stage": "not_interested"
     },

@@ -1,6 +1,6 @@
 # 0014: CI replays recorded model responses; live runs happen at night
 
-Status: accepted, 2026-11-28. The per-request token figures are estimates until the first recorded run.
+Status: accepted, 2026-11-28. Extraction tokens are measured; memory and action figures are still estimates.
 
 ## Context
 
@@ -20,16 +20,16 @@ Option 3.
 - CI replays. It catches regressions in our code: parsing, proof checks, date resolution, the update step, scoring.
 - A live run at night catches regressions in the model, and is the only source of numbers in `docs/metrics.md`.
 
-Budget of the nightly run, with estimated tokens per request:
+Budget of the nightly run. Limits read from Groq's response headers on 2026-11-28: 1,000 requests per day and 8,000 tokens per minute; the 200,000 tokens per day figure is the published one. Extraction was measured at 1,639.2 tokens per request (run `extraction-record-20261128T181659Z`), against 2,500 estimated:
 
 | Suite | Cases × trials × calls | Requests | Est. tokens |
 |---|---|---|---|
-| Extraction | 40 × 1 × 1 | 40 | 100,000 |
+| Extraction | 40 × 1 × 1 | 40 | 65,568 (measured rate) |
 | Memory | 30 × 1 × 1 | 30 | 45,000 |
 | Actions (pass^3) | 8 × 3 × 2 | 48 | 96,000 |
-| Total | | 118 | 241,000 |
+| Total | | 118 | 206,568 |
 
-118 requests are 12 % of 1,000 per day. 241,000 tokens exceed 200,000 per day, so the suites alternate: extraction one night, memory and actions the next. The runner waits to stay under the per-minute limit and refuses to start a call once its run budget is spent, so the provider's cap is never what stops it.
+118 requests are 12 % of 1,000 per day. 206,568 tokens still exceed 200,000 per day, so the suites alternate: extraction one night, memory and actions the next. The runner waits to stay under the per-minute limit and refuses to start a call once its run budget is spent, so the provider's cap is never what stops it.
 
 ## Consequences
 

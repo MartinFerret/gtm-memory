@@ -17,3 +17,6 @@ data/
 .claude/settings.local.json
 
 .DS_Store
+
+# Last replayed eval result, for reading only.
+server/evals/.last/

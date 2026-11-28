@@ -61,7 +61,7 @@
     },
     {
       "type": "status",
-      "segment": 3,
+      "segment": "any",
       "evidence": [
         "pas de raison de changer",
         "Tout à fait"

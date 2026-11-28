@@ -71,7 +71,7 @@
     },
     {
       "type": "status",
-      "segment": 3,
+      "segment": "any",
       "evidence": "devis d'une autre agence",
       "stage": "evaluating"
     },
@@ -92,8 +92,14 @@
     },
     {
       "type": "next_step",
-      "segment": 6,
-      "evidence": "démonstration",
+      "segment": [
+        6,
+        7
+      ],
+      "evidence": [
+        "démonstration",
+        "Jeudi en huit"
+      ],
       "dueDate": "2026-11-19"
     }
   ]

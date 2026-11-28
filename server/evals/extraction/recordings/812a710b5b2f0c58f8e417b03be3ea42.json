@@ -1,0 +1,77 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1092,
+    "outputTokens": 486
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "On est un cabinet comptable",
+        "statement": "On est un cabinet comptable",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "douze collaborateurs",
+        "statement": "douze collaborateurs",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "Notre site est géré par une agence à Lyon",
+        "statement": "Notre site est géré par une agence à Lyon",
+        "attribute": "has_website",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "Notre site est géré par une agence à Lyon",
+        "statement": "Notre site est géré par une agence à Lyon",
+        "attribute": "current_tools",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "objection",
+        "segment": 3,
+        "quote": "Je ne vois pas de raison de changer",
+        "statement": "Je ne vois pas de raison de changer",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

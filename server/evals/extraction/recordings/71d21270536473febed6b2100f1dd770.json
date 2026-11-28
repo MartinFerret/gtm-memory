@@ -1,0 +1,103 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1185,
+    "outputTokens": 601
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "On est un garage indépendant",
+        "statement": "On est un garage indépendant",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "huit salariés",
+        "statement": "huit salariés",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "On a un site",
+        "statement": "On a un site",
+        "attribute": "has_website",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "buying_reason",
+        "segment": 1,
+        "quote": "il ne s'affiche pas bien sur téléphone",
+        "statement": "il ne s'affiche pas bien sur téléphone",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 5,
+        "quote": "Claire Morel",
+        "statement": "Claire Morel",
+        "attribute": null,
+        "person_name": "Claire Morel",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 3,
+        "quote": "2500 euros maximum",
+        "statement": "2500 euros maximum",
+        "attribute": null,
+        "person_name": null,
+        "amount": 2500,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 7,
+        "quote": "Jeudi en huit",
+        "statement": "Jeudi en huit",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "Jeudi en huit",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

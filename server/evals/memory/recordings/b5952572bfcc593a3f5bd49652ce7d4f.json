@@ -1,0 +1,13 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 392,
+    "outputTokens": 83
+  },
+  "object": {
+    "operation": "complete",
+    "targets": [],
+    "reason": "The new fact expresses a different objection (lack of time) that can coexist with the existing objection about cost."
+  }
+}

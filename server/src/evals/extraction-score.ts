@@ -5,7 +5,8 @@ export interface ExpectedFact {
   type: FactType;
   /** For icp_attribute: which one. Omitted otherwise. */
   attribute?: string;
-  segment: number;
+  /** The segment that states the fact, alternatives when it is said twice, or 'any' for a judgement over the whole conversation. */
+  segment: number | number[] | 'any';
   /** Words of the segment that prove the fact, or alternatives. A predicted quote must contain one, or be contained in one. */
   evidence: string | string[];
   /** Type-specific value that must be right: an amount, a due date, a stage, a name. */
@@ -34,12 +35,15 @@ export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toL
 
 /** Does this predicted candidate state the expected fact? */
 export function matches(predicted: Candidate, expected: ExpectedFact): boolean {
-  if (predicted.type !== expected.type || predicted.segmentOrdinal !== expected.segment) return false;
+  if (predicted.type !== expected.type) return false;
+  if (expected.segment !== 'any' && ![expected.segment].flat().includes(predicted.segmentOrdinal)) return false;
   if (expected.attribute !== undefined && predicted.attribute !== expected.attribute) return false;
 
-  const quote = fold(predicted.quote);
-  const alternatives = [expected.evidence].flat().map(fold);
-  if (!alternatives.some((evidence) => quote.includes(evidence) || evidence.includes(quote))) return false;
+  if (expected.segment !== 'any') {
+    const quote = fold(predicted.quote);
+    const alternatives = [expected.evidence].flat().map(fold);
+    if (!alternatives.some((evidence) => quote.includes(evidence) || evidence.includes(quote))) return false;
+  }
 
   const value = predicted.value as Record<string, unknown>;
   if (expected.amount !== undefined && value.amount !== expected.amount) return false;

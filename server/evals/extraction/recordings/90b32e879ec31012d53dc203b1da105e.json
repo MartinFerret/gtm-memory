@@ -1,0 +1,90 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1146,
+    "outputTokens": 675
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "restaurant",
+        "statement": "le prospect est un restaurant",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "quarante couverts",
+        "statement": "le prospect a quarante couverts",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "buying_reason",
+        "segment": 1,
+        "quote": "les gens ne trouvent pas nos horaires sur internet",
+        "statement": "les gens ne trouvent pas nos horaires sur internet",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 3,
+        "quote": "2000 euros",
+        "statement": "le prospect peut monter à 2000 euros si la réservation en ligne est incluse",
+        "attribute": null,
+        "person_name": null,
+        "amount": 2000,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 5,
+        "quote": "C'est moi",
+        "statement": "le prospect décide",
+        "attribute": null,
+        "person_name": "M. Garcia",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 6,
+        "quote": "vendredi à 15 heures",
+        "statement": "le prochain rendez‑vous est vendredi à 15 heures",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "vendredi à 15 heures",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

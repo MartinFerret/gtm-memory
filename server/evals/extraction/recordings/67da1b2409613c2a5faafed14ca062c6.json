@@ -1,0 +1,103 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1122,
+    "outputTokens": 666
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "je suis seule gérante du salon",
+        "statement": "je suis seule gérante du salon",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "je suis seule gérante du salon",
+        "statement": "salon",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "buying_reason",
+        "segment": 1,
+        "quote": "Mes clientes me demandent sans arrêt si on peut réserver en ligne",
+        "statement": "Mes clientes me demandent sans arrêt si on peut réserver en ligne",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 3,
+        "quote": "je suis seule gérante du salon, donc c'est moi qui signe",
+        "statement": "je suis seule gérante du salon, donc c'est moi qui signe",
+        "attribute": null,
+        "person_name": "je",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 2,
+        "quote": "On partait sur 1200 euros, mise en ligne comprise",
+        "statement": "On partait sur 1200 euros, mise en ligne comprise",
+        "attribute": null,
+        "person_name": null,
+        "amount": 1200,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 4,
+        "quote": "Je vous envoie le devis après-demain",
+        "statement": "Je vous envoie le devis après-demain",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "après-demain",
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "status",
+        "segment": 1,
+        "quote": "J'ai regardé votre maquette, elle me plaît beaucoup",
+        "statement": "J'ai regardé votre maquette, elle me plaît beaucoup",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": "curious",
+        "confidence": 1
+      }
+    ]
+  }
+}

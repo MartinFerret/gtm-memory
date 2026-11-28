@@ -28,8 +28,9 @@ function normalise(text: string): string {
 /**
  * Resolves a French date expression against the date of its source. Returns YYYY-MM-DD,
  * or null when nothing can be resolved: a missing date is better than a wrong one.
+ * `future` is for things that have not happened yet, such as a next step.
  */
-export function resolveRelativeDate(text: string, sourceDate: string): string | null {
+export function resolveRelativeDate(text: string, sourceDate: string, options: { future?: boolean } = {}): string | null {
   const lowered = text.toLowerCase().trim();
   if (!lowered) return null;
   // Noon UTC keeps the calendar day stable whatever the machine's timezone.
@@ -42,5 +43,13 @@ export function resolveRelativeDate(text: string, sourceDate: string): string | 
   if (!result) return null;
   const { start } = result;
   const pad = (n: number | null) => String(n).padStart(2, '0');
-  return `${start.get('year')}-${pad(start.get('month'))}-${pad(start.get('day'))}`;
+  const resolved = `${start.get('year')}-${pad(start.get('month'))}-${pad(start.get('day'))}`;
+
+  // "On se voit mardi", said on a Tuesday about something still to happen, is next Tuesday.
+  // Only for a bare weekday: "vendredi dernier" and explicit dates are left alone.
+  const bareWeekday = /^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)$/.test(result.text.trim());
+  if (options.future && bareWeekday && resolved <= sourceDate) {
+    return iso(addDays(new Date(`${resolved}T12:00:00Z`), 7));
+  }
+  return resolved;
 }

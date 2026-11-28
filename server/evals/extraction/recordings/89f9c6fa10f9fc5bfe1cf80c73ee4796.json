@@ -1,0 +1,90 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1065,
+    "outputTokens": 455
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 0,
+        "quote": "menuisier",
+        "statement": "Il est menuisier",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 0,
+        "quote": "ils sont deux",
+        "statement": "Il travaille avec son fils, ils sont deux",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "Il n'a pas de site",
+        "statement": "Il n'a pas de site",
+        "attribute": "has_website",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 0,
+        "quote": "Testville",
+        "statement": "Il est à Testville",
+        "attribute": "location",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 2,
+        "quote": "800 euros",
+        "statement": "Il peut mettre 800 euros, pas plus",
+        "attribute": null,
+        "person_name": null,
+        "amount": 800,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 3,
+        "quote": "lundi prochain",
+        "statement": "Je le rappelle lundi prochain",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "lundi prochain",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}

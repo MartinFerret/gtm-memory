@@ -1,0 +1,64 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1122,
+    "outputTokens": 526
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "buying_reason",
+        "segment": 1,
+        "quote": "l'idée de vendre des bouquets en ligne m'intéresse",
+        "statement": "l'idée de vendre des bouquets en ligne m'intéresse",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "objection",
+        "segment": 3,
+        "quote": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée",
+        "statement": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 5,
+        "quote": "Rappelez-moi dans quinze jours, ce sera plus calme",
+        "statement": "Rappelez-moi dans quinze jours, ce sera plus calme",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "dans quinze jours",
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "status",
+        "segment": 1,
+        "quote": "l'idée de vendre des bouquets en ligne m'intéresse",
+        "statement": "l'idée de vendre des bouquets en ligne m'intéresse",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": "curious",
+        "confidence": 1
+      }
+    ]
+  }
+}

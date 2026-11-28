@@ -1,0 +1,15 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 386,
+    "outputTokens": 87
+  },
+  "object": {
+    "operation": "ignore",
+    "targets": [
+      0
+    ],
+    "reason": "The new fact states the same objection that the site is too expensive, identical to the existing fact."
+  }
+}

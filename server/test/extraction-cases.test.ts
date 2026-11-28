@@ -14,12 +14,12 @@ test.each(cases.map((c) => [c.id, c] as const))('%s: the note parses and every a
   expect(note.segments.map((s) => s.text)).toEqual(c.turns.map((t) => t.text));
 
   for (const expected of c.expected) {
-    const segment = note.segments[expected.segment];
-    expect(segment, `segment ${expected.segment}`).toBeDefined();
-    for (const evidence of [expected.evidence].flat()) {
-      expect(fold(segment!.text)).toContain(fold(evidence));
-    }
-    if (expected.amount !== undefined) expect(segment!.text).toContain(String(expected.amount));
+    // Evidence must really be in the conversation: in one of the listed segments, or anywhere for 'any'.
+    const segments = expected.segment === 'any' ? note.segments : [expected.segment].flat().map((n) => note.segments[n]);
+    for (const segment of segments) expect(segment, `segment ${JSON.stringify(expected.segment)}`).toBeDefined();
+    const text = fold(segments.map((s) => s!.text).join(' '));
+    for (const evidence of [expected.evidence].flat()) expect(text).toContain(fold(evidence));
+    if (expected.amount !== undefined) expect(text).toContain(String(expected.amount));
     if (expected.type === 'icp_attribute') expect(expected.attribute).toBeDefined();
   }
 });

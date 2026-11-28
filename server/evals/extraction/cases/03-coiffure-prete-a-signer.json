@@ -57,7 +57,7 @@
     },
     {
       "type": "status",
-      "segment": 3,
+      "segment": "any",
       "evidence": "Ça me va",
       "stage": "ready_to_buy"
     },

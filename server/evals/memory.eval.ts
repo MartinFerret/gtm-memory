@@ -7,9 +7,8 @@
  *   pnpm eval:memory:record          all cases against the live model, recorded
  */
 import { mkdir, writeFile } from 'node:fs/promises';
-import { groq } from '@ai-sdk/groq';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { aiSdkModel } from '../src/adapters/ai-sdk-model.ts';
+import { groqModel } from '../src/adapters/groq-model.ts';
 import { recordingModel, replayModel } from '../src/adapters/replay-model.ts';
 import { assertSyntheticOnly, type Environment } from '../src/environment.ts';
 import { budgetedModel } from '../src/evals/budget.ts';
@@ -34,7 +33,7 @@ function model(): StructuredModel {
   }
   if (mode === 'replay') return replayModel(recordings);
   if (!process.env.GROQ_API_KEY) throw new Error('Recording needs GROQ_API_KEY in .env.');
-  const live = aiSdkModel(groq(process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b'), { recordContent: true });
+  const live = groqModel({ recordContent: true });
   return recordingModel(
     budgetedModel(live, { tokensPerMinute: Number(process.env.EVAL_TOKENS_PER_MINUTE ?? 6400), tokensPerRun: Number(process.env.EVAL_TOKENS_PER_RUN ?? 150_000) }),
     recordings,

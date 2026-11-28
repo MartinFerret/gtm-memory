@@ -33,6 +33,15 @@ describe('French relative dates are resolved against the date of the source', ()
     expect(resolveRelativeDate('jeudi en huit', '2026-11-12')).toBe('2026-11-19');
   });
 
+  test('a bare weekday about something still to happen is never today or in the past', () => {
+    // Said on Tuesday 3 November: "mardi" is the following Tuesday, "jeudi" is this week's.
+    expect(resolveRelativeDate('mardi', callDate, { future: true })).toBe('2026-11-10');
+    expect(resolveRelativeDate('jeudi', callDate, { future: true })).toBe('2026-11-05');
+    expect(resolveRelativeDate('vendredi à 15 heures', '2026-11-17', { future: true })).toBe('2026-11-20');
+    // Explicit expressions keep their meaning.
+    expect(resolveRelativeDate('vendredi dernier', callDate, { future: true })).toBe('2026-10-30');
+  });
+
   test('an expression that cannot be resolved gives null, never a guess', () => {
     expect(resolveRelativeDate('quand ce sera plus calme', callDate)).toBeNull();
     expect(resolveRelativeDate('', callDate)).toBeNull();

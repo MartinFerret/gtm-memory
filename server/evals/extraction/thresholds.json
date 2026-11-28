@@ -1,0 +1,5 @@
+{
+  "comment": "Regression gate for the replayed extraction eval. Set just under the replayed score of run extraction-record-20261128T181659Z (0.8586 precision, 0.8315 recall). Raise it when a recorded run improves; never lower it to make CI pass.",
+  "weightedPrecision": 0.85,
+  "weightedRecall": 0.83
+}

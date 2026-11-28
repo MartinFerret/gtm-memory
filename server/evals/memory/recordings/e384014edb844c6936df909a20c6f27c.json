@@ -1,0 +1,15 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 399,
+    "outputTokens": 95
+  },
+  "object": {
+    "operation": "invalidate",
+    "targets": [
+      0
+    ],
+    "reason": "Gérard is no longer the decision maker; his daughter Léa has taken over, so the previous fact that Gérard decides on expenses is no longer true."
+  }
+}
