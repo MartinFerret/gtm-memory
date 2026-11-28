@@ -15,6 +15,7 @@
     "@ai-sdk/groq": "^4.0.88",
     "@ai-sdk/otel": "^1.0.184",
     "@hono/node-server": "^2.1.11",
+    "@mferret/done-gate": "^0.1.0",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/context-async-hooks": "^3.1.1",
     "@opentelemetry/exporter-trace-otlp-proto": "^0.301.2",
@@ -26,6 +27,7 @@
     "hono": "^4.13.23",
     "libphonenumber-js": "^1.13.17",
     "pg": "^8.23.1",
+    "pg-boss": "^12.40.0",
     "tldts": "^7.6.3",
     "zod": "^4.6.7"
   },

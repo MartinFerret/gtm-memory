@@ -1,0 +1,98 @@
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { createApp } from '../src/app.ts';
+import { createProposal } from '../src/decision/qualify-lead.ts';
+import { fixedClock } from '../src/ports/clock.ts';
+import { fakeCrm } from '../src/ports/crm.ts';
+import { createTestDb, type TestDb } from './helpers/test-db.ts';
+
+let db: TestDb;
+let crm: ReturnType<typeof fakeCrm>;
+let app: ReturnType<typeof createApp>;
+let accountId: string;
+let proposalId: string;
+const clock = fixedClock('2026-11-04T09:00:00Z');
+const fields = { name: 'Boulangerie synthétique', domain: null, phone: null, city: 'Testville' };
+
+beforeAll(async () => {
+  db = await createTestDb();
+});
+afterAll(() => db.dispose());
+beforeEach(async () => {
+  await db.pool.query('truncate account, source, approach, audit_log cascade');
+  crm = fakeCrm();
+  app = createApp({ db: db.pool, environment: 'demo', crm, crmMode: 'simulated', clock });
+  accountId = (await db.pool.query(`insert into account (display_name, arm, synthetic) values ('Boulangerie synthétique', 'treatment', true) returning id`)).rows[0].id;
+  const source = (
+    await db.pool.query(
+      `insert into source (kind, account_id, content_hash, occurred_at, synthetic) values ('call_transcript', $1, 'h', '2026-11-03T12:00:00Z', true) returning id`,
+      [accountId],
+    )
+  ).rows[0].id;
+  const segment = (
+    await db.pool.query(
+      `insert into source_segment (source_id, ordinal, speaker_role, speaker_label, text, start_char, end_char) values ($1, 0, 'prospect', 'Mme Durand', 'On n''a pas de site', 0, 18) returning id`,
+      [source],
+    )
+  ).rows[0].id;
+  const factId = (
+    await db.pool.query(
+      `insert into fact (account_id, type, attribute, value, value_text, authority, confidence, source_id, segment_id, quote, speaker_label, valid_from, recorded_at)
+       values ($1, 'icp_attribute', 'has_website', '{"text": "Pas de site"}', 'N''a pas de site web', 'model_extraction', 0.9, $2, $3, 'On n''a pas de site', 'Mme Durand', '2026-11-03T12:00:00Z', now()) returning id`,
+      [accountId, source, segment],
+    )
+  ).rows[0].id;
+  proposalId = (
+    await createProposal({ db: db.pool, clock }, {
+      accountId, origin: 'qualify_lead', actionType: 'create_company', approachId: null, payload: fields,
+      preview: { before: null, after: fields }, citations: [{ factId, role: 'supports' }],
+    })
+  ).id;
+});
+
+const post = (path: string, body: unknown) =>
+  app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+test('a pending proposal is listed with its preview and the exact words that support it', async () => {
+  const response = await app.request('/api/proposals?status=pending');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject([
+    {
+      id: proposalId,
+      accountName: 'Boulangerie synthétique',
+      actionType: 'create_company',
+      preview: { before: null, after: { city: 'Testville' } },
+      citations: [{ statement: "N'a pas de site web", quote: "On n'a pas de site", speaker: 'Mme Durand', authority: 'model_extraction', sourceKind: 'call_transcript', sourceDate: '2026-11-03' }],
+    },
+  ]);
+});
+
+test('approving writes to the CRM and returns the verified result', async () => {
+  const response = await post(`/api/proposals/${proposalId}/decision`, { decision: 'approve' });
+  expect(await response.json()).toMatchObject({ status: 'verified' });
+  expect(await crm.findCompany(accountId)).toMatchObject(fields);
+  expect(await (await app.request('/api/proposals?status=pending')).json()).toEqual([]);
+});
+
+test('rejecting without a reason is refused and nothing changes', async () => {
+  const response = await post(`/api/proposals/${proposalId}/decision`, { decision: 'reject' });
+  expect(response.status).toBe(400);
+  expect((await response.json()).error).toMatch(/reason/);
+  expect(crm.writeCount()).toBe(0);
+  expect(await (await app.request('/api/proposals?status=pending')).json()).toHaveLength(1);
+});
+
+test('a second decision on the same proposal is a conflict, with a message a person can read', async () => {
+  await post(`/api/proposals/${proposalId}/decision`, { decision: 'reject', reason: 'Not a fit.' });
+  const response = await post(`/api/proposals/${proposalId}/decision`, { decision: 'approve' });
+  expect(response.status).toBe(409);
+  expect((await response.json()).error).toMatch(/already rejected/);
+  expect(crm.writeCount()).toBe(0);
+});
+
+test('a failed write is listed with its reason and can be retried', async () => {
+  crm.faults.failNextWrite = true;
+  expect(await (await post(`/api/proposals/${proposalId}/decision`, { decision: 'approve' })).json()).toMatchObject({ status: 'failed' });
+  expect(await (await app.request('/api/proposals?status=failed')).json()).toMatchObject([{ failure: 'The CRM did not answer in time.' }]);
+
+  expect(await (await post(`/api/proposals/${proposalId}/execute`, {})).json()).toMatchObject({ status: 'verified' });
+});
