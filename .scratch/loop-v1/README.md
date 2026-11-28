@@ -27,3 +27,13 @@ What the operator must provide, and when:
 ## After v0.1
 
 See `docs/roadmap.md`.
+
+## Status on 2026-11-28
+
+| # | Status | Waiting for |
+|---|---|---|
+| 01, 02, 05, 07 | Done | |
+| 03 | Code, 10 cases and runner done | Groq key: first recorded run, thresholds, eval job in CI, numbers in metrics |
+| 04 | Update step done; comparison run on the 8 deterministic cases | Groq key: the 6 judgement cases, then ADR 0004 |
+| 06 | Done against the in-memory CRM, with the approval screen | HubSpot token: adapter, contract run, scope list, trace-ID property check |
+| 08 | Not started | Both keys: the demo needs a recorded extraction, the action evals need the HubSpot test account |

@@ -8,8 +8,11 @@
     "migrate": "node --env-file-if-exists=../.env src/db/migrate-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval:extraction": "vitest run --config vitest.evals.config.ts",
-    "eval:extraction:record": "EVAL_MODE=record node --env-file-if-exists=../.env node_modules/vitest/vitest.mjs run --config vitest.evals.config.ts"
+    "eval:extraction": "vitest run --config vitest.evals.config.ts evals/extraction.eval.ts",
+    "eval:extraction:record": "EVAL_MODE=record node --env-file-if-exists=../.env node_modules/vitest/vitest.mjs run --config vitest.evals.config.ts evals/extraction.eval.ts",
+    "eval:memory": "vitest run --config vitest.evals.config.ts evals/memory.eval.ts",
+    "eval:memory:all": "MEMORY_EVAL_SCOPE=all vitest run --config vitest.evals.config.ts evals/memory.eval.ts",
+    "eval:memory:record": "MEMORY_EVAL_SCOPE=all EVAL_MODE=record node --env-file-if-exists=../.env node_modules/vitest/vitest.mjs run --config vitest.evals.config.ts evals/memory.eval.ts"
   },
   "dependencies": {
     "@ai-sdk/groq": "^4.0.88",

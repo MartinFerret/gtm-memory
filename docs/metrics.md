@@ -16,7 +16,24 @@ Opens are a debugging signal and are never reported as a result.
 
 ## Results
 
-No recorded run yet. The extraction eval has 10 annotated cases and its runner; the first live run needs a Groq key.
+### Memory: explicit update step against add-only (deterministic cases)
+
+Run `memory-deterministic-replay-20261128T180145Z`, 8 cases, no model involved. Result file: `server/evals/results/memory-deterministic-replay-20261128T180145Z.json`.
+
+| Variant | Cases passed |
+|---|---|
+| Explicit update step (what the code ships) | 8 of 8 |
+| Add-only, resolved at read time | 6 of 8 |
+
+How to read it:
+
+- On the state of memory the two variants agree on all 8 cases: same current value, same history. A read rule "highest authority, then most recent" is enough for structured values.
+- The 2 cases add-only fails are the two where a lower authority contradicts a higher one. It keeps the right value and tells nobody that the sources disagree. This difference is by construction, not a measured surprise.
+- This run does not decide ADR 0004. The cases where the variants should really differ need judgement on free text (the same objection reworded, a next step pushed back, a decision maker replaced). There are 6 of them and they need a live model run, which has not happened yet.
+
+### Extraction
+
+No recorded run yet. The eval has 10 annotated cases and its runner; the first live run needs a Groq key.
 
 ## Known limits
 

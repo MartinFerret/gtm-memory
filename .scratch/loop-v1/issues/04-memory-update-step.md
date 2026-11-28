@@ -11,8 +11,9 @@
 - [x] A correction supersedes the old record; the account "as known on date T" still shows the old one
 - [x] A model extraction that contradicts a human-entered value changes no fact and is recorded as a conflict
 - [x] No fact row is ever updated except to set `superseded_at` once; a test enforces it
-- [ ] Memory evals: contradiction, change over time, authority conflict
-- [ ] The add-only variant with resolution at read time runs on the same evals; results for both are in `docs/metrics.md`
+- [x] Memory evals: 14 cases (contradiction, change over time, duplicate, authority, late arrival, restatement, addition, replacement); the 8 deterministic ones run in CI
+- [x] The add-only variant runs on the same cases; deterministic results for both are in `docs/metrics.md`
+- [ ] The 6 judgement cases run against the live model for both variants (needs the Groq key)
 - [ ] The losing variant is described in `docs/discarded.md` with its numbers
 - [x] ADRs written: 0002, 0003
 - [ ] ADR written: 0004, with the comparison
