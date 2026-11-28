@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "angular-cli": { "command": "npx", "args": ["-y", "@angular/cli@22", "mcp"] },
+    "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp"] }
+  }
+}

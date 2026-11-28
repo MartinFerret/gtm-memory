@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Secrets: never committed. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+
+# Real prospect data: never committed.
+data/
+
+# Installed skills are third-party files; skills-lock.json pins them. See docs/tooling.md.
+.claude/skills/
+.agents/
+.claude/settings.local.json
+
+.DS_Store

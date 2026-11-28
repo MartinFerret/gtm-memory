@@ -1,0 +1,22 @@
+<header>
+  <h1>gtm-memory</h1>
+  @let h = health();
+  @switch (h.state) {
+    @case ('up') {
+      @if (h.environment === 'demo') {
+        <p class="environment">Demo environment: every company and person shown here is synthetic.</p>
+      } @else {
+        <p class="environment real">Real environment: actions here reach your CRM after your approval.</p>
+      }
+    }
+    @case ('down') {
+      <p class="environment down" role="alert">
+        Server unreachable. Start it with <code>docker compose up</code>, then reload.
+      </p>
+    }
+  }
+</header>
+
+<main>
+  <router-outlet />
+</main>

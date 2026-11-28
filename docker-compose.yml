@@ -1,0 +1,40 @@
+# One command: docker compose up
+# Postgres (with pgvector available), Phoenix for traces, and the app.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: gtm
+      POSTGRES_PASSWORD: gtm
+      POSTGRES_DB: gtm_demo
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gtm -d gtm_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  phoenix:
+    # Elastic License 2.0, see docs/decisions.
+    image: arizephoenix/phoenix:version-22.1.0
+    environment:
+      # Local, single user, reachable from this machine only: no login.
+      PHOENIX_ENABLE_AUTH: "false"
+    ports: ["127.0.0.1:6006:6006"]
+
+  app:
+    build: .
+    profiles: ["app"]
+    environment:
+      GTM_ENV: demo
+      DATABASE_URL: postgres://gtm:gtm@postgres:5432/gtm_demo
+      OTLP_TRACES_URL: http://phoenix:6006/v1/traces
+      PORT: "8787"
+    ports: ["127.0.0.1:8787:8787"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      phoenix: { condition: service_started }
+
+volumes:
+  pgdata:
