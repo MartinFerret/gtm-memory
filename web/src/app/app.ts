@@ -4,7 +4,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
-type Health = { state: 'loading' } | { state: 'up'; environment: 'demo' | 'real' } | { state: 'down' };
+type Health =
+  | { state: 'loading' }
+  | { state: 'up'; environment: 'demo' | 'real'; simulatedCrm: boolean }
+  | { state: 'down' };
 
 @Component({
   imports: [RouterOutlet],
@@ -15,9 +18,9 @@ type Health = { state: 'loading' } | { state: 'up'; environment: 'demo' | 'real'
 export class App {
   protected readonly health = toSignal(
     inject(HttpClient)
-      .get<{ environment: 'demo' | 'real' }>('/api/health')
+      .get<{ environment: 'demo' | 'real'; crm?: 'hubspot' | 'simulated' }>('/api/health')
       .pipe(
-        map((h): Health => ({ state: 'up', environment: h.environment })),
+        map((h): Health => ({ state: 'up', environment: h.environment, simulatedCrm: h.crm === 'simulated' })),
         catchError(() => of<Health>({ state: 'down' })),
       ),
     { initialValue: { state: 'loading' } as Health },

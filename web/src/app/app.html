@@ -1,10 +1,15 @@
 <header>
-  <h1>gtm-memory</h1>
+  <p class="product">gtm-memory</p>
   @let h = health();
   @switch (h.state) {
     @case ('up') {
       @if (h.environment === 'demo') {
-        <p class="environment">Demo environment: every company and person shown here is synthetic.</p>
+        <p class="environment">
+          Demo environment: every company and person shown here is synthetic.
+          @if (h.simulatedCrm) {
+            No HubSpot token is set, so approved actions are written to a simulated CRM.
+          }
+        </p>
       } @else {
         <p class="environment real">Real environment: actions here reach your CRM after your approval.</p>
       }

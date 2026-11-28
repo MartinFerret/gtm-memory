@@ -1,1 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ink: #1b2430;
+  --muted: #55606e;
+  --paper: #ffffff;
+  --line: #d8dde3;
+  --approve: #17603f;
+  --approve-wash: #e9f4ee;
+  --danger: #9b2c1c;
+  --danger-wash: #fbece9;
+  --quote: #b8860b;
+  --quote-wash: #fdf7e3;
+  --focus: #1f5fbf;
+}
+
+html {
+  font-family: var(--sans);
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

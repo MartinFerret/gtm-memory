@@ -18,7 +18,7 @@ Installed skills are not committed. `skills-lock.json` pins the exact commit of 
 | code-review, diagnosing-bugs, codebase-design | same | Review before each stop; bug diagnosis; module boundaries | Not used yet |
 | mcp-builder | anthropics/skills | Our MCP server (roadmap step 6). Its TypeScript v2 guide matches ADR on the SDK version | Installed, not used yet |
 | webapp-testing | anthropics/skills | UI checks, screenshots and the README GIF. Its helper scripts are Python Playwright: used as a tool around the repository, not as project code | Installed, not used yet |
-| frontend-design | anthropics/skills | Visual direction of the three screens | Installed, not used yet |
+| frontend-design | anthropics/skills | The approval screen: a ruled list instead of a card kit, and one deliberate device, the prospect's exact words set in a serif face on a tinted ground, apart from everything the system wrote | Used |
 | ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | Accessibility and UX checklists, searched locally from CSV files. Its scripts were read: no network access outside its own test suite | Installed, not used yet |
 
 ## MCP servers and CLIs
@@ -35,5 +35,6 @@ Declared in `.mcp.json`.
 
 | Tool | Used for | Status |
 |---|---|---|
+| Chrome, driven from the session | Looking at the approval screen in a real browser on synthetic data, and approving one proposal end to end | Used |
 | gitleaks 8.30 | Pre-commit hook (`.githooks/pre-commit`, enabled by `pnpm install`) and a CI job that scans the full history | Used |
 | GitHub Actions | Typecheck, server tests against Postgres, UI tests, UI build | Used |
