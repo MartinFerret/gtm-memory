@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Environment } from './environment.ts';
 import { decideProposal, executeProposal, ProposalStateError } from './execution/execute-proposal.ts';
 import { listProposals } from './execution/list-proposals.ts';
+import { getScoreboard, MIN_ACCOUNTS_PER_ARM } from './measurement/scoreboard.ts';
 import type { Clock } from './ports/clock.ts';
 import type { Crm } from './ports/crm.ts';
 import { tracer } from './telemetry.ts';
@@ -63,6 +64,8 @@ export function createApp(deps: AppDeps) {
     if (body.data.decision === 'reject') return c.json({ status: 'rejected' });
     return c.json(await executeProposal(deps, { proposalId }));
   });
+
+  app.get('/api/results', async (c) => c.json({ minimumPerArm: MIN_ACCOUNTS_PER_ARM, rows: await getScoreboard(deps.db) }));
 
   // Retry of an approved proposal whose write or verification failed.
   app.post('/api/proposals/:id/execute', async (c) => c.json(await executeProposal(deps, { proposalId: c.req.param('id') })));

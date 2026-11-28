@@ -96,3 +96,7 @@ test('a failed write is listed with its reason and can be retried', async () => 
 
   expect(await (await post(`/api/proposals/${proposalId}/execute`, {})).json()).toMatchObject({ status: 'verified' });
 });
+
+test('results are served as counts with the minimum sample and a reading, even when empty', async () => {
+  expect(await (await app.request('/api/results')).json()).toEqual({ minimumPerArm: 30, rows: [] });
+});

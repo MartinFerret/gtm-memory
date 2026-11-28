@@ -6,6 +6,7 @@ import { currentFacts, type FactRow } from '../memory/facts.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { Crm } from '../ports/crm.ts';
 import { tracer } from '../telemetry.ts';
+import { matchApproach } from './approach.ts';
 
 export type ActionType = 'create_company' | 'create_deal';
 export type NotProposedReason = 'holdout' | 'no_facts' | 'not_interested' | 'no_matching_approach';
@@ -25,13 +26,6 @@ export interface NewProposal {
   preview: { before: unknown; after: unknown };
   citations: { factId: string; role: 'supports' | 'evidence_for' | 'evidence_against' }[];
 }
-
-interface Approach {
-  id: string;
-  applies_to: { sectorIncludes?: string[]; hasWebsite?: boolean };
-}
-
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /**
  * Stores a proposal with the facts it cites. One company and one deal per account: asking
@@ -77,12 +71,29 @@ export async function createProposal(deps: { db: pg.Pool; clock: Clock }, propos
 }
 
 /**
+ * What was measured on other accounts treated with this approach: the five most recent
+ * outcomes, each cited as evidence for or against it.
+ */
+async function evidenceFor(db: pg.Pool, approachId: string, accountId: string): Promise<NewProposal['citations']> {
+  const { rows } = await db.query<{ id: string; worked: boolean }>(
+    `select id, ((value->>'replied')::boolean or (value->>'meetingBooked')::boolean or (value->>'dealAdvanced')::boolean) as worked
+     from fact
+     where type = 'approach_outcome' and superseded_at is null and account_id <> $2
+       and value->>'approachId' = $1 and value->>'arm' = 'treatment'
+     order by valid_from desc, id limit 5`,
+    [approachId, accountId],
+  );
+  return rows.map((r) => ({ factId: r.id, role: r.worked ? ('evidence_for' as const) : ('evidence_against' as const) }));
+}
+
+/**
  * Fixed workflow: the same memory always gives the same proposals.
  *
  * 1. Holdout, no facts, or a prospect who said no: nothing is proposed, and the reason is logged.
  * 2. The account must fall in the segment of an active approach.
  * 3. Propose the company if the CRM does not have it.
  * 4. Propose a deal once a conversation happened (a status, a budget or a next step), if there is none.
+ *    The deal cites what was measured on other accounts treated with the same approach.
  */
 export async function qualifyLead(
   deps: { db: pg.Pool; crm: Crm; clock: Clock },
@@ -113,12 +124,7 @@ export async function qualifyLead(
 
       const sector = one('icp_attribute', 'sector');
       const website = one('icp_attribute', 'has_website');
-      const approaches = (await deps.db.query<Approach>('select id, applies_to from approach where active order by created_at, id')).rows;
-      const approach = approaches.find(({ applies_to: rule }) => {
-        const sectorFits = !rule.sectorIncludes || (sector !== undefined && rule.sectorIncludes.some((s) => fold(sector.value_text).includes(fold(s))));
-        const websiteFits = rule.hasWebsite === undefined || valueOf(website).present === rule.hasWebsite;
-        return sectorFits && websiteFits;
-      });
+      const approach = await matchApproach(deps.db, facts);
       if (!approach) return notProposed('no_matching_approach');
 
       const cite = (...cited: (FactRow | undefined)[]) =>
@@ -152,7 +158,7 @@ export async function qualifyLead(
           await createProposal(deps, {
             accountId: input.accountId, origin: 'qualify_lead', actionType: 'create_deal', approachId: approach.id,
             payload: { name: after.name, amount: after.amount }, preview: { before: null, after },
-            citations: cite(sector, website, ...conversation),
+            citations: [...cite(sector, website, ...conversation), ...(await evidenceFor(deps.db, approach.id, input.accountId))],
           }),
         );
       }

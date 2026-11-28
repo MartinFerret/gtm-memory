@@ -26,3 +26,8 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Memory model | Build | Bi-temporal immutable facts, authority rank, recorded update decisions | ADRs 0002, 0003, 0004. This is what the project is for. Graphiti and Mem0 were studied; neither offers authority or a recorded reason on Postgres in TypeScript. |
 | Decision rule | Build | The qualification workflow and its recorded reasons for not proposing | ADR 0006. |
 | Proposals, citations, audit log | Build | Postgres tables; the database itself refuses a proposal for a holdout account | The approval gate is the product's promise. |
+| Scheduler | Open source | pg-boss, one hourly sweep | ADR 0009. Due dates stay in our own table. |
+| Write verification | Open source (the author's own) | `@mferret/done-gate` | "Written" is a claim until the CRM is read back. |
+| CRM | Buy (free tier) | HubSpot, behind a port with a contract suite | We act in the existing tool and rebuild none of it. An in-memory CRM runs the demo when no token is set. |
+| Outcome measurement | Build | Checks at 7 and 30 days for both arms, evidence written back as facts, a scoreboard of counts | ADR 0018. The part nobody ships in open source. |
+| UI | Build, on Angular | Approval queue and results | ADR 0016. |

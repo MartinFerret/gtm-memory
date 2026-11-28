@@ -1,5 +1,9 @@
 <header>
   <p class="product">gtm-memory</p>
+  <nav aria-label="Main">
+    <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Approvals</a>
+    <a routerLink="/results" routerLinkActive="current" ariaCurrentWhenActive="page">Results</a>
+  </nav>
   @let h = health();
   @switch (h.state) {
     @case ('up') {

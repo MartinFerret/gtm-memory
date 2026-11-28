@@ -5,7 +5,9 @@ import { loadConfig } from './config.ts';
 import { migrate } from './db/migrate.ts';
 import { assertCrmMatchesEnvironment, assertDatabaseMatchesEnvironment } from './environment.ts';
 import { systemClock } from './ports/clock.ts';
+import { startScheduler } from './measurement/scheduler.ts';
 import { fakeCrm } from './ports/crm.ts';
+import { demoObserver } from './ports/outcome-observer.ts';
 import { startTelemetry } from './telemetry.ts';
 
 const config = loadConfig();
@@ -32,6 +34,9 @@ if (config.environment === 'real') {
 }
 const crm = fakeCrm();
 
+// No mailbox is read yet: in the demo, outcomes are simulated and marked as such.
+const scheduler = await startScheduler({ db, observer: demoObserver(), clock: systemClock, environment: config.environment }, config.databaseUrl);
+
 const app = createApp({ db, environment: config.environment, crm, crmMode: 'simulated', clock: systemClock, webDist: config.webDist });
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`gtm-memory (${config.environment}) listening on http://localhost:${info.port}`);
@@ -40,6 +45,7 @@ const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {
     server.close();
+    await scheduler.stop().catch(() => {});
     await telemetry.shutdown().catch(() => {});
     await db.end();
     process.exit(0);

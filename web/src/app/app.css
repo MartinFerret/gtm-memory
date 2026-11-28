@@ -25,3 +25,27 @@ main {
   max-width: 46rem;
   padding: 2rem 1.5rem 4rem;
 }
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+nav a {
+  color: var(--ink);
+  text-underline-offset: 0.25em;
+}
+
+nav a.current {
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+}
+
+nav a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.environment {
+  flex-basis: 100%;
+}
