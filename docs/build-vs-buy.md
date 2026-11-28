@@ -1,0 +1,16 @@
+# Build, buy or open source
+
+Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers; nothing here costs money. A row is added when a component is first used.
+
+| Component | Choice | What | Why |
+|---|---|---|---|
+| Database | Open source | Postgres 17 (pgvector image) | One store for memory, jobs, approvals and audit. ADR 0001. |
+| Migrations | Build | About 40 lines: forward-only SQL files, applied at start | The schema is the product; the SQL should be readable as written. No reset command exists to misuse. |
+| Database access | Open source | `pg`, plain SQL | Bi-temporal queries are SQL-heavy. A query builder would hide the part reviewers want to see. |
+| HTTP server | Open source | Hono | Small, typed, and the MCP SDK ships a Hono adapter for later. |
+| UI | Open source | Angular | ADR 0016. |
+| Trace viewer | Free, source-available | Phoenix (Elastic License 2.0) | ADR 0011. |
+| Trace SDK | Open source | OpenTelemetry JS | Standard wire format; the viewer stays replaceable. |
+| Environment separation | Build | Three start-up guards | ADR 0019. Specific to this project's promise. |
+| Secret scanning | Open source | gitleaks, pre-commit and CI | Commonplace, and better maintained than anything we would write. |
+| Tests | Open source | Vitest | Also the eval runner (ADR 0010, written with the first evals). |
