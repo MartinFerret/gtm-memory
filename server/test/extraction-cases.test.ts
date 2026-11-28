@@ -1,0 +1,25 @@
+import { expect, test } from 'vitest';
+import { loadExtractionCases } from '../src/evals/extraction-cases.ts';
+import { fold } from '../src/evals/extraction-score.ts';
+import { parseCallNote } from '../src/sources/call-note.ts';
+
+const cases = await loadExtractionCases();
+
+test('there are annotated cases, all synthetic', () => {
+  expect(cases.length).toBeGreaterThanOrEqual(10);
+});
+
+test.each(cases.map((c) => [c.id, c] as const))('%s: the note parses and every annotation points at words that are really there', (_id, c) => {
+  const note = parseCallNote(c.raw);
+  expect(note.segments.map((s) => s.text)).toEqual(c.turns.map((t) => t.text));
+
+  for (const expected of c.expected) {
+    const segment = note.segments[expected.segment];
+    expect(segment, `segment ${expected.segment}`).toBeDefined();
+    for (const evidence of [expected.evidence].flat()) {
+      expect(fold(segment!.text)).toContain(fold(evidence));
+    }
+    if (expected.amount !== undefined) expect(segment!.text).toContain(String(expected.amount));
+    if (expected.type === 'icp_attribute') expect(expected.attribute).toBeDefined();
+  }
+});

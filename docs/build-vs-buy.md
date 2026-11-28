@@ -17,3 +17,9 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Lead scraping | Buy (free tier) | Apify Google Maps scraper, behind a port | Commonplace. We build only the cache and the cost ledger around it. |
 | Domain and phone parsing | Open source | `tldts`, `libphonenumber-js` | The public suffix list and phone plans are not ours to maintain. |
 | Company identity and arm assignment | Build | Key cascade, shared-domain list, hash-based arm | ADRs 0005 and 0018. The rules come from this project's own leads. |
+| Model access | Open source | Vercel AI SDK 7, behind our own port | ADR 0008. |
+| Models | Buy (free tier) and open source | Groq for synthetic data, Ollama for real data | ADR 0012. |
+| Date parsing | Open source, plus a small build | chrono-node and a French pre-normaliser | ADR 0017. The library alone failed 6 of 6 common expressions. |
+| Call-note format and segmentation | Build | A header and one segment per speaker turn | Small, and the proof check depends on exact character positions. |
+| Proof check | Build | A quote must be an exact substring of its segment | The core guarantee of the memory. Nothing to buy. |
+| Evals | Build, on Vitest | Deterministic scorers, replay of recorded answers, token budget | ADRs 0010 and 0014. |

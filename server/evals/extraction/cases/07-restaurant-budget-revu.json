@@ -1,0 +1,81 @@
+{
+  "id": "07-restaurant-budget-revu",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-17",
+  "placeId": "ChIJ-synthetic-eval-07",
+  "speakers": {
+    "Martin": "us",
+    "M. Garcia": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Monsieur Garcia. Vous me disiez la dernière fois vouloir refaire votre carte en ligne."
+    },
+    {
+      "speaker": "M. Garcia",
+      "text": "Oui, on est un restaurant de quarante couverts et les gens ne trouvent pas nos horaires sur internet."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Vous aviez parlé d'un budget de 1000 euros."
+    },
+    {
+      "speaker": "M. Garcia",
+      "text": "J'ai revu ça avec ma femme : on peut monter à 2000 euros si la réservation en ligne est incluse."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Elle l'est. C'est vous qui décidez ou c'est votre épouse ?"
+    },
+    {
+      "speaker": "M. Garcia",
+      "text": "C'est moi, le restaurant est à mon nom."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Très bien, je passe vous voir vendredi à 15 heures."
+    }
+  ],
+  "expected": [
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 1,
+      "evidence": "restaurant"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "company_size",
+      "segment": 1,
+      "evidence": "quarante couverts"
+    },
+    {
+      "type": "buying_reason",
+      "segment": 1,
+      "evidence": "ne trouvent pas nos horaires"
+    },
+    {
+      "type": "budget",
+      "segment": 3,
+      "evidence": "2000 euros",
+      "amount": 2000
+    },
+    {
+      "type": "decision_maker",
+      "segment": 5,
+      "evidence": [
+        "C'est moi",
+        "à mon nom"
+      ],
+      "name": "Garcia"
+    },
+    {
+      "type": "next_step",
+      "segment": 6,
+      "evidence": "passe vous voir vendredi",
+      "dueDate": "2026-11-20"
+    }
+  ]
+}

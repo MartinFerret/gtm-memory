@@ -1,0 +1,66 @@
+{
+  "id": "09-menuisier-compte-rendu",
+  "synthetic": true,
+  "kind": "call_recap",
+  "date": "2026-11-19",
+  "placeId": "ChIJ-synthetic-eval-09",
+  "speakers": {
+    "Martin": "us"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Appel avec Monsieur Bernard, menuisier à Testville. Il travaille avec son fils, ils sont deux."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Il n'a pas de site, il trouve ses chantiers par le bouche-à-oreille."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Il dit qu'il peut mettre 800 euros, pas plus."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Il veut y réfléchir. Je le rappelle lundi prochain."
+    }
+  ],
+  "expected": [
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 0,
+      "evidence": "menuisier"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "location",
+      "segment": 0,
+      "evidence": "Testville"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "company_size",
+      "segment": 0,
+      "evidence": "ils sont deux"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "has_website",
+      "segment": 1,
+      "evidence": "Il n'a pas de site"
+    },
+    {
+      "type": "budget",
+      "segment": 2,
+      "evidence": "800 euros",
+      "amount": 800
+    },
+    {
+      "type": "next_step",
+      "segment": 3,
+      "evidence": "rappelle lundi prochain",
+      "dueDate": "2026-11-23"
+    }
+  ]
+}

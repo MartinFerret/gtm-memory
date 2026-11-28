@@ -1,0 +1,26 @@
+{
+  "id": "04-faux-numero",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-10",
+  "placeId": "ChIJ-synthetic-eval-04",
+  "speakers": {
+    "Martin": "us",
+    "Interlocuteur": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour, je cherche à joindre le garage Petit ?"
+    },
+    {
+      "speaker": "Interlocuteur",
+      "text": "Ah non, vous faites erreur, ici c'est un particulier."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Excusez-moi, bonne journée."
+    }
+  ],
+  "expected": []
+}

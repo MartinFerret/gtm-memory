@@ -1,0 +1,100 @@
+{
+  "id": "05-garage-deux-decideurs",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-12",
+  "placeId": "ChIJ-synthetic-eval-05",
+  "speakers": {
+    "Martin": "us",
+    "M. Petit": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Monsieur Petit, on s'était parlé au salon des artisans."
+    },
+    {
+      "speaker": "M. Petit",
+      "text": "Oui je me souviens. On est un garage indépendant, huit salariés. On a un site mais il date de 2015 et il ne s'affiche pas bien sur téléphone."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Vous avez regardé d'autres prestataires ?"
+    },
+    {
+      "speaker": "M. Petit",
+      "text": "J'ai un devis d'une autre agence à 4000 euros. Moi je me suis fixé 2500 euros maximum."
+    },
+    {
+      "speaker": "Martin",
+      "text": "On peut tenir dans cette enveloppe. Qui d'autre doit valider chez vous ?"
+    },
+    {
+      "speaker": "M. Petit",
+      "text": "Mon associée, Claire Morel, elle gère la compta. Rien ne se signe sans elle."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Je vous propose une démonstration à tous les deux jeudi en huit."
+    },
+    {
+      "speaker": "M. Petit",
+      "text": "Jeudi en huit, c'est noté."
+    }
+  ],
+  "expected": [
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 1,
+      "evidence": "garage"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "company_size",
+      "segment": 1,
+      "evidence": "huit salariés"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "has_website",
+      "segment": 1,
+      "evidence": "On a un site"
+    },
+    {
+      "type": "buying_reason",
+      "segment": 1,
+      "evidence": [
+        "ne s'affiche pas bien sur téléphone",
+        "il date de 2015"
+      ]
+    },
+    {
+      "type": "status",
+      "segment": 3,
+      "evidence": "devis d'une autre agence",
+      "stage": "evaluating"
+    },
+    {
+      "type": "budget",
+      "segment": 3,
+      "evidence": "2500 euros",
+      "amount": 2500
+    },
+    {
+      "type": "decision_maker",
+      "segment": 5,
+      "evidence": [
+        "Claire Morel",
+        "Rien ne se signe sans elle"
+      ],
+      "name": "Claire Morel"
+    },
+    {
+      "type": "next_step",
+      "segment": 6,
+      "evidence": "démonstration",
+      "dueDate": "2026-11-19"
+    }
+  ]
+}

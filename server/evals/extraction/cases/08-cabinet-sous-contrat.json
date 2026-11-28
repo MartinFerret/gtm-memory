@@ -1,0 +1,72 @@
+{
+  "id": "08-cabinet-sous-contrat",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-18",
+  "placeId": "ChIJ-synthetic-eval-08",
+  "speakers": {
+    "Martin": "us",
+    "Mme Nguyen": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Madame Nguyen, je vous appelle au sujet du site de votre cabinet."
+    },
+    {
+      "speaker": "Mme Nguyen",
+      "text": "Bonjour. On est un cabinet comptable, douze collaborateurs. Notre site est géré par une agence à Lyon, on a un contrat jusqu'en 2028."
+    },
+    {
+      "speaker": "Martin",
+      "text": "D'accord. Et vous en êtes satisfaite ?"
+    },
+    {
+      "speaker": "Mme Nguyen",
+      "text": "Tout à fait. Je ne vois pas de raison de changer."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Très bien, je ne vous dérange pas plus longtemps."
+    }
+  ],
+  "expected": [
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 1,
+      "evidence": "cabinet comptable"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "company_size",
+      "segment": 1,
+      "evidence": "douze collaborateurs"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "has_website",
+      "segment": 1,
+      "evidence": "Notre site est géré par une agence"
+    },
+    {
+      "type": "objection",
+      "segment": 1,
+      "evidence": "contrat jusqu'en 2028"
+    },
+    {
+      "type": "objection",
+      "segment": 3,
+      "evidence": "pas de raison de changer"
+    },
+    {
+      "type": "status",
+      "segment": 3,
+      "evidence": [
+        "pas de raison de changer",
+        "Tout à fait"
+      ],
+      "stage": "not_interested"
+    }
+  ]
+}

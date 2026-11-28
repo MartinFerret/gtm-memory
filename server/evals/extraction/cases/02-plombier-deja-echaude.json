@@ -1,0 +1,79 @@
+{
+  "id": "02-plombier-deja-echaude",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-05",
+  "placeId": "ChIJ-synthetic-eval-02",
+  "speakers": {
+    "Martin": "us",
+    "M. Lefèvre": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Monsieur Lefèvre, vous aviez vu mon message sur votre fiche Google ?"
+    },
+    {
+      "speaker": "M. Lefèvre",
+      "text": "Oui. Écoutez, j'ai déjà payé 3000 euros pour un site il y a deux ans, il est toujours en ligne, et ça ne m'a rien rapporté."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Je comprends. Qu'est-ce qui vous amène des clients aujourd'hui ?"
+    },
+    {
+      "speaker": "M. Lefèvre",
+      "text": "Le bouche-à-oreille, et les gens qui m'appellent depuis Google Maps. Je suis plombier, je travaille seul."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Si on pouvait doubler les appels depuis Google, ça vous intéresserait ?"
+    },
+    {
+      "speaker": "M. Lefèvre",
+      "text": "Franchement non, j'ai déjà trop de travail. Rappelez-moi dans six mois si vous voulez."
+    }
+  ],
+  "expected": [
+    {
+      "type": "icp_attribute",
+      "attribute": "has_website",
+      "segment": 1,
+      "evidence": "il est toujours en ligne"
+    },
+    {
+      "type": "objection",
+      "segment": 1,
+      "evidence": "ça ne m'a rien rapporté"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 3,
+      "evidence": "plombier"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "company_size",
+      "segment": 3,
+      "evidence": "je travaille seul"
+    },
+    {
+      "type": "objection",
+      "segment": 5,
+      "evidence": "trop de travail"
+    },
+    {
+      "type": "status",
+      "segment": 5,
+      "evidence": "Franchement non",
+      "stage": "not_interested"
+    },
+    {
+      "type": "next_step",
+      "segment": 5,
+      "evidence": "Rappelez-moi dans six mois",
+      "dueDate": "2027-05-05"
+    }
+  ]
+}

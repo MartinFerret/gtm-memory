@@ -1,0 +1,65 @@
+{
+  "id": "10-opticienne-pere-decideur",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-20",
+  "placeId": "ChIJ-synthetic-eval-10",
+  "speakers": {
+    "Martin": "us",
+    "Mme Lambert": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Madame Lambert, vous avez reçu le devis à 1800 euros ?"
+    },
+    {
+      "speaker": "Mme Lambert",
+      "text": "Oui. C'est plus que ce que j'imaginais, je pensais plutôt à 1000 euros."
+    },
+    {
+      "speaker": "Martin",
+      "text": "On peut retirer la boutique en ligne pour s'en approcher. Vous décidez seule ?"
+    },
+    {
+      "speaker": "Mme Lambert",
+      "text": "Non, le magasin appartient à mon père, Henri Lambert. C'est lui qui tranchera."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Vous pouvez lui en parler ?"
+    },
+    {
+      "speaker": "Mme Lambert",
+      "text": "Oui, je vous donne une réponse d'ici deux semaines."
+    }
+  ],
+  "expected": [
+    {
+      "type": "objection",
+      "segment": 1,
+      "evidence": "plus que ce que j'imaginais"
+    },
+    {
+      "type": "budget",
+      "segment": 1,
+      "evidence": "1000 euros",
+      "amount": 1000
+    },
+    {
+      "type": "decision_maker",
+      "segment": 3,
+      "evidence": [
+        "Henri Lambert",
+        "C'est lui qui tranchera"
+      ],
+      "name": "Henri Lambert"
+    },
+    {
+      "type": "next_step",
+      "segment": 5,
+      "evidence": "réponse d'ici deux semaines",
+      "dueDate": "2026-12-04"
+    }
+  ]
+}

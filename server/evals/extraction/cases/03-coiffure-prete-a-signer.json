@@ -1,0 +1,71 @@
+{
+  "id": "03-coiffure-prete-a-signer",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-09",
+  "placeId": "ChIJ-synthetic-eval-03",
+  "speakers": {
+    "Martin": "us",
+    "Mme Benali": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Madame Benali, merci de me rappeler."
+    },
+    {
+      "speaker": "Mme Benali",
+      "text": "Bonjour. J'ai regardé votre maquette, elle me plaît beaucoup. Mes clientes me demandent sans arrêt si on peut réserver en ligne."
+    },
+    {
+      "speaker": "Martin",
+      "text": "C'est prévu dans la proposition. On partait sur 1200 euros, mise en ligne comprise."
+    },
+    {
+      "speaker": "Mme Benali",
+      "text": "Ça me va. Je suis seule gérante du salon, donc c'est moi qui signe."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Parfait. Je vous envoie le devis après-demain."
+    },
+    {
+      "speaker": "Mme Benali",
+      "text": "Très bien, j'attends votre mail."
+    }
+  ],
+  "expected": [
+    {
+      "type": "buying_reason",
+      "segment": 1,
+      "evidence": "réserver en ligne"
+    },
+    {
+      "type": "icp_attribute",
+      "attribute": "sector",
+      "segment": 3,
+      "evidence": "salon"
+    },
+    {
+      "type": "decision_maker",
+      "segment": 3,
+      "evidence": [
+        "c'est moi qui signe",
+        "seule gérante"
+      ],
+      "name": "Benali"
+    },
+    {
+      "type": "status",
+      "segment": 3,
+      "evidence": "Ça me va",
+      "stage": "ready_to_buy"
+    },
+    {
+      "type": "next_step",
+      "segment": 4,
+      "evidence": "envoie le devis après-demain",
+      "dueDate": "2026-11-11"
+    }
+  ]
+}

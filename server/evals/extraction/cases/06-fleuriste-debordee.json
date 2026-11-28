@@ -1,0 +1,64 @@
+{
+  "id": "06-fleuriste-debordee",
+  "synthetic": true,
+  "kind": "call_transcript",
+  "date": "2026-11-16",
+  "placeId": "ChIJ-synthetic-eval-06",
+  "speakers": {
+    "Martin": "us",
+    "Mme Roche": "prospect"
+  },
+  "turns": [
+    {
+      "speaker": "Martin",
+      "text": "Bonjour Madame Roche, vous avez eu le temps de regarder ma proposition ?"
+    },
+    {
+      "speaker": "Mme Roche",
+      "text": "Pas encore, c'est la course avec les commandes de fin d'année. Mais l'idée de vendre des bouquets en ligne m'intéresse."
+    },
+    {
+      "speaker": "Martin",
+      "text": "Qu'est-ce qui vous freine aujourd'hui ?"
+    },
+    {
+      "speaker": "Mme Roche",
+      "text": "J'ai peur de ne pas avoir le temps de m'en occuper, je suis déjà débordée."
+    },
+    {
+      "speaker": "Martin",
+      "text": "On peut s'occuper des mises à jour pour vous. On en reparle quand ?"
+    },
+    {
+      "speaker": "Mme Roche",
+      "text": "Rappelez-moi dans quinze jours, ce sera plus calme."
+    }
+  ],
+  "expected": [
+    {
+      "type": "buying_reason",
+      "segment": 1,
+      "evidence": "vendre des bouquets en ligne"
+    },
+    {
+      "type": "status",
+      "segment": 1,
+      "evidence": "m'intéresse",
+      "stage": "curious"
+    },
+    {
+      "type": "objection",
+      "segment": 3,
+      "evidence": [
+        "ne pas avoir le temps",
+        "déjà débordée"
+      ]
+    },
+    {
+      "type": "next_step",
+      "segment": 5,
+      "evidence": "Rappelez-moi dans quinze jours",
+      "dueDate": "2026-12-01"
+    }
+  ]
+}
