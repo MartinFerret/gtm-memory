@@ -129,7 +129,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 
 ### Shape of the system
 
-- One Node process serves the API, the MCP endpoint, the job worker and the built UI. One Postgres (with pgvector) holds memory, jobs, approvals and audit. One Phoenix container shows traces. A single `docker compose up` starts all three.
+- One Node process serves the API, the MCP endpoint, the job worker and the built UI. One Postgres holds memory, jobs, approvals and audit. One Phoenix container shows traces. A single `docker compose up` starts all three.
 - Modules, each with a narrow interface:
   - **sources**: connectors and their caches (lead scrape, files, mailbox, CRM read).
   - **extraction**: source in, fact candidates out.
@@ -171,8 +171,8 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 - Every candidate goes through an update step: retrieve near facts for the same account and type, apply rules first (exact duplicate, authority), then ask a model to choose add / complete / invalidate / ignore for the rest. The operation and its reason are stored, including for ignored candidates.
 - Mem0 removed this step from its open-source version in April 2026 in favour of add-only. Both variants are prototyped and compared on the memory evals; the loser is documented in `docs/discarded.md` with its numbers.
 - Each fact type has a time to live. A stale fact is not invalidated; reads label it stale and proposals must treat it as "to reconfirm".
-- Retrieval is hybrid in SQL: pgvector plus French full-text, fused by reciprocal rank. No reranker until measurements ask for one. Embeddings are computed locally in both environments.
-- "Do not contact" keeps the minimum needed to suppress proposals. Erasure is a separate command that removes facts, embeddings, raw sources, the lead cache and local files for a person or business, asks for confirmation before deleting the CRM records, and logs only that an erasure happened, with counts and no personal data. A test seeds a person everywhere, erases, then searches every store for their identifiers and must find nothing.
+- Search over memory arrives with roadmap step 4, where its approach is chosen on measurements. In v0.1 the update step finds near facts by account, type and attribute.
+- "Do not contact" keeps the minimum needed to suppress proposals. Erasure is a separate command that removes facts, raw sources, the lead cache and local files for a person or business, asks for confirmation before deleting the CRM records, and logs only that an erasure happened, with counts and no personal data. A test seeds a person everywhere, erases, then searches every store for their identifiers and must find nothing.
 - The one thing kept after an erasure is an opposition entry: salted hashes of the domain and the email, in a table with a single use, "never import again, never contact". Ingestion checks it before creating an account. A test erases a lead, scrapes it again, and asserts it is not imported.
 - In `real`, traces carry identifiers, timings and token counts, never prompt or output content, so erasure does not depend on the trace store. To debug, the case is replayed with synthetic data.
 

@@ -1,8 +1,8 @@
 # One command: docker compose up
-# Postgres (with pgvector available), Phoenix for traces, and the app.
+# Postgres, Phoenix for traces, and the app.
 services:
   postgres:
-    image: pgvector/pgvector:pg17
+    image: postgres:17
     environment:
       POSTGRES_USER: gtm
       POSTGRES_PASSWORD: gtm

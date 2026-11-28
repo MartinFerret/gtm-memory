@@ -14,4 +14,6 @@ The operator makes the repository public himself, once every box is checked.
 - [ ] Every ADR that relies on an external fact cites its link
 - [ ] `docs/discarded.md` has at least one real entry with evidence
 - [ ] A licence file is present
+- [ ] Work tracking moves to GitHub: the remaining tickets under `.scratch/` become issues, `docs/agents/issue-tracker.md` and the "Agent skills" block in `CLAUDE.md` point to GitHub Issues, and every change from then on goes through a pull request so the history of the work is visible
+- [ ] No doc mentions a capability that is not in the code (for example vector search before it exists)
 - [ ] Commit history carries no AI attribution

@@ -4,7 +4,7 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 
 | Component | Choice | What | Why |
 |---|---|---|---|
-| Database | Open source | Postgres 17 (pgvector image) | One store for memory, jobs, approvals and audit. ADR 0001. |
+| Database | Open source | Postgres 17 | One store for memory, jobs, approvals and audit. ADR 0001. |
 | Migrations | Build | About 40 lines: forward-only SQL files, applied at start | The schema is the product; the SQL should be readable as written. No reset command exists to misuse. |
 | Database access | Open source | `pg`, plain SQL | Bi-temporal queries are SQL-heavy. A query builder would hide the part reviewers want to see. |
 | HTTP server | Open source | Hono | Small, typed, and the MCP SDK ships a Hono adapter for later. |

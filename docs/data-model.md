@@ -1,6 +1,6 @@
 # gtm-memory: data model
 
-Status: accepted 2026-11-28. Only the tables justified in `docs/v0.1.md` exist in v0.1; the others are created by the roadmap step that needs them. One Postgres database per environment (`demo`, `real`). Extensions: `vector`, `unaccent`. Jobs live in the schema managed by pg-boss and are not described here.
+Status: accepted 2026-11-28. Only the tables justified in `docs/v0.1.md` exist in v0.1; the others are created by the roadmap step that needs them. One Postgres database per environment (`demo`, `real`). Jobs live in the schema managed by pg-boss and are not described here.
 
 Conventions: every table has `id uuid` and `created_at timestamptz`. Nothing is deleted by business logic. The only hard deletes come from the erasure command.
 
@@ -132,8 +132,6 @@ An immutable statement about an account. Only `superseded_at` and `superseded_by
 | `recorded_at`, `superseded_at` | timestamptz | Known to the system. `superseded_at` null means this is our current record. |
 | `superseded_by` | uuid null | |
 | `stale_after` | timestamptz null | `valid_from` plus the type's time to live. Past it, reads label the fact stale. |
-| `embedding` | vector(384) | Local multilingual model (exact model confirmed in step 1). |
-| `search` | tsvector | French configuration with `unaccent`. |
 | `trace_id` | text | Run that produced it. |
 | `model`, `prompt_version` | text null | For `model_extraction`. |
 

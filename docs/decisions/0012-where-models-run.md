@@ -1,6 +1,6 @@
 # 0012: Cloud model for synthetic data, local model for real data
 
-Status: accepted, 2026-11-28. Embeddings are decided with the search story (roadmap step 4).
+Status: accepted, 2026-11-28
 
 ## Context
 

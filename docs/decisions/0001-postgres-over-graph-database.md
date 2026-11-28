@@ -8,7 +8,7 @@ The memory holds typed facts about accounts, with provenance and two time axes. 
 
 ## Options
 
-1. **Postgres only.** Facts are rows. Jobs, approvals and audit share the database. Vector and full-text search are available in the same engine when search arrives (roadmap step 4).
+1. **Postgres only.** Facts are rows. Jobs, approvals and audit share the database.
 2. **Graph database** (Neo4j or FalkorDB), plus Postgres for jobs and approvals. Natural multi-hop traversal; a second datastore to run, back up and keep consistent.
 3. **Graphiti as a service.** Python only, and newest information always wins, which contradicts ADR 0003.
 
@@ -16,7 +16,6 @@ The memory holds typed facts about accounts, with provenance and two time axes. 
 
 Option 1. Every question v0.1 asks is about one account: its facts, their history, the outcomes of approaches on similar accounts. None needs more than a join.
 
-v0.1 uses the `pgvector/pgvector` image but does not create the extension: no query needs a vector yet. The extension arrives with the search story.
 
 ## Consequences
 

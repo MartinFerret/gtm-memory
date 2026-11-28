@@ -6,7 +6,7 @@
 
 **Status:** done (2026-11-28)
 
-- [x] One documented command starts Postgres (with pgvector), Phoenix and the app
+- [x] One documented command starts Postgres, Phoenix and the app
 - [x] Migrations run forward only; no command resets a database
 - [x] The app refuses to start when the HubSpot token does not belong to the account ID pinned for the current environment
 - [x] Seed and eval commands refuse to run in `real`
