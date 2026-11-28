@@ -23,3 +23,4 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Call-note format and segmentation | Build | A header and one segment per speaker turn | Small, and the proof check depends on exact character positions. |
 | Proof check | Build | A quote must be an exact substring of its segment | The core guarantee of the memory. Nothing to buy. |
 | Evals | Build, on Vitest | Deterministic scorers, replay of recorded answers, token budget | ADRs 0010 and 0014. |
+| Memory model | Build | Bi-temporal immutable facts, authority rank, recorded update decisions | ADRs 0002, 0003, 0004. This is what the project is for. Graphiti and Mem0 were studied; neither offers authority or a recorded reason on Postgres in TypeScript. |

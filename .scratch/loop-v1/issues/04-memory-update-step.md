@@ -4,14 +4,15 @@
 
 **Blocked by:** 02, 03
 
-**Status:** ready-for-agent
+**Status:** in progress. The update step is done; the comparison with add-only needs live model runs (Groq key)
 
-- [ ] A new fact is added; an exact duplicate is ignored; both leave a decision row with a reason
-- [ ] A changed budget closes the old fact's validity and keeps it readable
-- [ ] A correction supersedes the old record; the account "as known on date T" still shows the old one
-- [ ] A model extraction that contradicts a human-entered value changes no fact and is recorded as a conflict
-- [ ] No fact row is ever updated except to set `superseded_at` once; a test enforces it
+- [x] A new fact is added; an exact duplicate is ignored; both leave a decision row with a reason
+- [x] A changed budget closes the old fact's validity and keeps it readable
+- [x] A correction supersedes the old record; the account "as known on date T" still shows the old one
+- [x] A model extraction that contradicts a human-entered value changes no fact and is recorded as a conflict
+- [x] No fact row is ever updated except to set `superseded_at` once; a test enforces it
 - [ ] Memory evals: contradiction, change over time, authority conflict
 - [ ] The add-only variant with resolution at read time runs on the same evals; results for both are in `docs/metrics.md`
 - [ ] The losing variant is described in `docs/discarded.md` with its numbers
-- [ ] ADRs written: 0002, 0003, 0004
+- [x] ADRs written: 0002, 0003
+- [ ] ADR written: 0004, with the comparison
