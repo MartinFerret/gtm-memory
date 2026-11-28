@@ -14,3 +14,6 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Environment separation | Build | Three start-up guards | ADR 0019. Specific to this project's promise. |
 | Secret scanning | Open source | gitleaks, pre-commit and CI | Commonplace, and better maintained than anything we would write. |
 | Tests | Open source | Vitest | Also the eval runner (ADR 0010, written with the first evals). |
+| Lead scraping | Buy (free tier) | Apify Google Maps scraper, behind a port | Commonplace. We build only the cache and the cost ledger around it. |
+| Domain and phone parsing | Open source | `tldts`, `libphonenumber-js` | The public suffix list and phone plans are not ours to maintain. |
+| Company identity and arm assignment | Build | Key cascade, shared-domain list, hash-based arm | ADRs 0005 and 0018. The rules come from this project's own leads. |
