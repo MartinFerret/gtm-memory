@@ -6,7 +6,7 @@ This is a small, complete alternative: a shared memory that proves what it knows
 
 ![One loop: approve a company and a deal backed by the prospect's own words, see each verified in the CRM, read the account's memory, then the measured outcome for both arms and the eval figures](docs/loop.gif)
 
-Everything in the recording is synthetic.
+Everything in the recording is synthetic. All calls, accounts and companies are fictional. The salesperson in the synthetic calls is named after the author.
 
 ## Run it
 
@@ -30,17 +30,17 @@ flowchart LR
 ```
 
 - **Proof.** A fact from a conversation is kept only with the words that prove it, cut from the source itself. No quote, no fact.
-- **Memory that survives change.** Facts are never overwritten. A new budget ends the old one; a correction keeps what we believed before. A model's reading of a call never replaces what a human entered in the CRM: the disagreement is shown instead.
-- **Nothing without approval.** Every action is a proposal with a before/after preview and the facts behind it. After the write, the CRM is read back; "done" means it holds what was approved.
+- **Memory that survives change.** Facts are never overwritten. A new budget ends the old one; a correction keeps what we believed before. A model's reading of a call never replaces a value entered by a human: the disagreement is recorded as a conflict instead. Showing conflicts on screen is planned ([#8](https://github.com/MartinFerret/gtm-memory/issues/8)).
+- **Nothing without approval.** Every action is a proposal with a before/after preview and the facts behind it. After the write, the CRM is read back; "done" means it holds what was approved. In this version the CRM is a simulated one.
 - **A permanent holdout.** One account in five is observed and never acted on. Results are counts for both arms.
 
 ## How results are measured
 
 This repository does not claim that anything works. It shows how you would know.
 
-- Replies, meetings and deal progress, 7 and 30 days after first contact. Opens are never a result.
+- Replies, meetings and deal progress, 7 and 30 days after first contact. Opens are never a result. In this version the checks are scheduled and their outcomes are simulated: no mailbox is read yet. Observing real replies is planned ([#7](https://github.com/MartinFerret/gtm-memory/issues/7), [#11](https://github.com/MartinFerret/gtm-memory/issues/11)).
 - Accounts are assigned to an arm by a hash when they are created, and analysed by assigned arm.
-- Under 30 measured accounts per arm the results page shows counts and the sentence "sample too small to conclude". At 20 leads a month that will be the case for a long time, and the page says so.
+- Under 30 measured accounts per arm the results page shows counts and the sentence "sample too small to conclude". At 20 leads a month that will be the case for a long time.
 - In the demo, outcomes are simulated and labelled as simulated everywhere.
 
 Model quality is measured the same way: [docs/metrics.md](docs/metrics.md) holds only numbers from recorded runs, including the unflattering ones.
@@ -81,7 +81,23 @@ Two known errors are open and not fixed in this version. Both show in the demo, 
 
 ## What v0.1 does not do
 
-It reads one kind of source (a call note) besides lead records, makes one kind of proposal (a company and a deal), and has no search over memory yet. It writes to a simulated CRM only: the HubSpot adapter exists and its read paths were exercised, but its write paths have never run against HubSpot. Writing to a real HubSpot account is step 2 of the [roadmap](docs/roadmap.md), behind the safeguards listed there, and nothing synthetic is ever written to it ([ADR 0019](docs/decisions/0019-separating-demo-and-real.md)). Email, transcription, documents, the open-question agent and the MCP server are on the [roadmap](docs/roadmap.md). Real prospect data is never in this repository.
+Built and tested in this version: lead records and call notes read into typed facts with their proof, a memory that keeps what changed, proposals for a company and a deal, approval, a verified write to a simulated CRM, outcome checks, and the four screens. [docs/v0.1.md](docs/v0.1.md) lists each story with its code and its test.
+
+Planned, not built:
+
+| Not in this version | Issue |
+|---|---|
+| Writing to a real HubSpot account. The adapter exists and its read paths were exercised; its write paths have never run. Nothing synthetic is ever written to it ([ADR 0019](docs/decisions/0019-separating-demo-and-real.md)) | [#4](https://github.com/MartinFerret/gtm-memory/issues/4) |
+| Real leads: the real environment on a local model, erasure, opposition list, do-not-contact, real scrapes with a cost cap, a way to add a call note outside the demo | [#6](https://github.com/MartinFerret/gtm-memory/issues/6) |
+| Email, dictated recaps, documents, reading the CRM's state | [#7](https://github.com/MartinFerret/gtm-memory/issues/7) |
+| Search over memory, staleness, merging accounts, the account as known on a past date, conflicts on screen | [#8](https://github.com/MartinFerret/gtm-memory/issues/8) |
+| Updating a deal after a call, the open-question agent, a suggested email, other kinds of action | [#9](https://github.com/MartinFerret/gtm-memory/issues/9) |
+| The MCP server | [#10](https://github.com/MartinFerret/gtm-memory/issues/10) |
+| Outcomes observed on real accounts, results over months, autonomy per kind of action | [#11](https://github.com/MartinFerret/gtm-memory/issues/11) |
+| Action evals, and one trace followed across the whole loop | [#12](https://github.com/MartinFerret/gtm-memory/issues/12) |
+| 40 extraction cases and 30 memory cases (10 and 14 today) | [#13](https://github.com/MartinFerret/gtm-memory/issues/13) |
+
+Real prospect data is never in this repository.
 
 ## Develop
 
