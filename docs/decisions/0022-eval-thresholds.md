@@ -50,3 +50,14 @@ Where the figures are shown:
 - A threshold is lowered in a commit that also makes CI green.
 - A new set of cases appears in `docs/metrics.md` with a threshold dated after its first run.
 - The screen and `docs/metrics.md` disagree on a figure.
+
+## Sources
+
+No external source: decision based on our own measurements.
+
+- The live run: `server/evals/results/extraction-record-20261128T181659Z.json` (0.8261 precision, 0.8000 recall).
+- Its replay: `pnpm --filter server eval:extraction`, which reads `server/evals/extraction/recordings/`; the same figures are in the third row of the extraction table in `docs/metrics.md` (0.8587 and 0.8316) and on the Evals screen.
+- The thresholds and the day they were set: `server/evals/extraction/thresholds.json`.
+- The weights behind "79 of 92" and "79 of 95": `errorWeights` in `server/src/evals/extraction-score.ts`. The two margins are asserted in `server/test/evals-snapshot.test.ts`, "both margins are one fact wide".
+- The cause of the gap: `docs/postmortems/2026-11-28-first-live-extraction-run.md`, section 4.
+- The memory gate: `server/evals/memory.eval.ts`, and run `server/evals/results/memory-all-record-20261128T181802Z.json`.

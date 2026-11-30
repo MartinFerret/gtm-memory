@@ -60,11 +60,11 @@ What it says:
 
 ### Known extraction errors (kept out of the scored cases)
 
-Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by a ticket. They are not counted in the precision and recall above.
+Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by an issue. They are not counted in the precision and recall above.
 
-| Case | Error | Seen with | State | Ticket |
+| Case | Error | Seen with | State | Issue |
 |---|---|---|---|---|
-| `k01-budget-pris-pour-statut` | "Pas plus de 1500 euros" returned as a budget, then again as a status (stage `curious`, confidence 0.8) | `openai/gpt-oss-20b`, prompt `extract-facts/2`, recorded answer of the demo call | open | `.scratch/loop-v1/issues/09-budget-read-as-status.md` |
+| `k01-budget-pris-pour-statut` | "Pas plus de 1500 euros" returned as a budget, then again as a status (stage `curious`, confidence 0.8) | `openai/gpt-oss-20b`, prompt `extract-facts/2`, recorded answer of the demo call | open | [#2](https://github.com/MartinFerret/gtm-memory/issues/2) |
 
 ### Memory: explicit update step against add-only (14 cases)
 
@@ -80,9 +80,9 @@ Details and the decision are in ADR 0004. The explicit step's one failure is a f
 
 ### Known memory errors (kept out of the scored cases)
 
-| Case | Error | Seen with | State | Ticket |
+| Case | Error | Seen with | State | Issue |
 |---|---|---|---|---|
-| `K1-next-step-replaced-by-a-later-one` | "Envoyez-moi le devis vendredi" (17 November) judged to complete "Je vous rappelle mardi prochain avec une proposition" (3 November, due 10 November) instead of replacing it: two current next steps | `openai/gpt-oss-20b`, recorded answer of the second demo call | open | `.scratch/loop-v1/issues/10-next-step-not-replaced.md` |
+| `K1-next-step-replaced-by-a-later-one` | "Envoyez-moi le devis vendredi" (17 November) judged to complete "Je vous rappelle mardi prochain avec une proposition" (3 November, due 10 November) instead of replacing it: two current next steps | `openai/gpt-oss-20b`, recorded answer of the second demo call | open | [#3](https://github.com/MartinFerret/gtm-memory/issues/3) |
 
 ### Actions
 

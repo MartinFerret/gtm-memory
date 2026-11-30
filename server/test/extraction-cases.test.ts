@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { memoryCases } from '../src/evals/memory-cases.ts';
 import { loadExtractionCases, loadKnownExtractionErrors } from '../src/evals/extraction-cases.ts';
 import { fold } from '../src/evals/extraction-score.ts';
 import { parseCallNote } from '../src/sources/call-note.ts';
@@ -27,7 +28,7 @@ test.each(cases.map((c) => [c.id, c] as const))('%s: the note parses and every a
 
 const known = await loadKnownExtractionErrors();
 
-test.each(known.map((c) => [c.id, c] as const))('known error %s: the note parses, the wrong fact points at real words, and its ticket exists', (_id, c) => {
+test.each(known.map((c) => [c.id, c] as const))('known error %s: the note parses, the wrong fact points at real words, and it names its issue', (_id, c) => {
   const note = parseCallNote(c.raw);
   expect(note.segments.map((s) => s.text)).toEqual(c.turns.map((t) => t.text));
   for (const unexpected of c.unexpected) {
@@ -35,5 +36,15 @@ test.each(known.map((c) => [c.id, c] as const))('known error %s: the note parses
     expect(segment).toBeDefined();
     expect(fold(segment!.text)).toContain(fold(unexpected.evidence as string));
   }
-  expect(existsSync(new URL(`../../${c.issue}`, import.meta.url))).toBe(true);
+  expect(c.issue).toMatch(issueUrl);
+});
+
+// Work is tracked in GitHub Issues: a known error names the issue of this repository that follows it.
+const repository = (JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { repository: string }).repository;
+const issueUrl = new RegExp(`^${repository.replaceAll('.', '\\.')}/issues/\\d+$`);
+
+test('every known memory error names its issue too', () => {
+  const issues = memoryCases.filter((c) => c.knownError).map((c) => c.knownError!.issue);
+  expect(issues.length).toBeGreaterThan(0);
+  for (const issue of issues) expect(issue).toMatch(issueUrl);
 });

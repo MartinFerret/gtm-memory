@@ -1,30 +1,22 @@
-# Issue tracker: Local Markdown
+# Issue tracker: GitHub Issues
 
-Issues and specs for this repo live as markdown files in `.scratch/`.
+Since 2026-11-30, issues for this repo live in GitHub Issues: https://github.com/MartinFerret/gtm-memory/issues. Every change goes through a pull request that names the issue it answers, so the history of the work is visible.
 
 ## Conventions
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- One issue per piece of work, with its acceptance criteria as a checklist in the body.
+- `bug` for something that is wrong, `enhancement` for something to build.
+- A known model error that is kept as an eval case names its issue in the case itself (`issue` in `server/evals/extraction/known-errors/*.json` and in `knownError` of `server/src/evals/memory-cases.ts`). The Evals screen links to it.
+- Comments and decisions go on the issue. A decision that outlives the issue goes to `docs/decisions/`.
 
 ## When a skill says "publish to the issue tracker"
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+Create a GitHub issue with `gh issue create`.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+Read the issue with `gh issue view <number>`. The user will normally pass the number.
 
-## Wayfinding operations
+## Before 2026-11-30
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
-
-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+The tickets of v0.1 were local markdown files. The closed ones are kept under `.scratch/loop-v1/issues/` as the record of how v0.1 was built. Nothing new is added there.

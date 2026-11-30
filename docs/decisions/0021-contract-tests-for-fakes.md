@@ -29,3 +29,11 @@ The model port's contract is the live eval run: same cases, real model. The lead
 - A bug reaches real use that the fake could not have reproduced.
 - The weekly run is red for weeks and nobody looks.
 - The first real write in step 2 fails on something the fake accepts.
+
+## Sources
+
+Read on 2026-11-30.
+
+- **The practice** is described by Martin Fowler: contract tests "check that all the calls against your test doubles return the same results as a call to the external service", and "these tests need to be based on the rhythm of changes to the external service. Often running just once a day is plenty." ([Contract Test](https://martinfowler.com/bliki/ContractTest.html)). That is the reason for option 3 and for a cadence apart from every push.
+- **What the contract asserts, and that the fake passes it:** no external source: decision based on our own measurements. The assertions are in `server/test/helpers/crm-contract.ts` and run against the fake in `server/test/crm-fake.contract.test.ts`, on every push.
+- **That HubSpot passes it:** not known. The contract has never run against HubSpot (ADR 0019).

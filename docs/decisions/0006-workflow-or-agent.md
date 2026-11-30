@@ -32,3 +32,11 @@ A task is a fixed workflow when its steps are known before it runs. A model may 
 
 - A workflow accumulates special cases that only a model could sort out.
 - The advisor is only ever asked the same two questions: then those are workflows too.
+
+## Sources
+
+Read on 2026-11-30.
+
+- **The distinction itself** is Anthropic's: "Workflows are systems where LLMs and tools are orchestrated through predefined code paths. Agents, on the other hand, are systems where LLMs dynamically direct their own processes and tool usage". The same article recommends "finding the simplest solution possible, and only increasing complexity when needed", and says "workflows offer predictability and consistency for well-defined tasks". ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), December 2024; the page notes that the tooling it describes has changed since, which does not touch the distinction.)
+- **The task-by-task table:** no external source. It is our own reading of each task. Its one measured part is the memory update: rules alone pass the 8 cases that need no model, and the model is asked on the 6 others (`docs/metrics.md`, run `memory-all-record-20261128T181802Z`).
+- **"Six of seven tasks are testable with plain assertions":** no external source: decision based on our own measurements. The six have their tests in `server/test/` (listed story by story in `docs/v0.1.md`); the seventh, the advisor, is not built.

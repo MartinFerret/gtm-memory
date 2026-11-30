@@ -38,7 +38,9 @@ Decided by the operator on 2026-11-30: v0.1 stays on the simulated CRM, there is
 | # | Status | Note |
 |---|---|---|
 | 01, 02, 03, 04, 05, 07 | Done | |
-| 06 | Done on the simulated CRM | What needed HubSpot moved to 11 |
+| 06 | Done on the simulated CRM | What needed HubSpot moved to issue #4 |
 | 08 | Done on the simulated CRM | Action evals and the whole-loop trace are not done and not in v0.1 |
 | 09, 10 | Open | Not fixed for v0.1: published as known errors in `docs/metrics.md`, the README and the Evals screen |
 | 11 | Open, not started | Step 2. Nothing in it is executed before the operator says so |
+
+Since 2026-11-30 work is tracked in GitHub Issues. The three open tickets were moved and their files removed: 09 is [#2](https://github.com/MartinFerret/gtm-memory/issues/2), 10 is [#3](https://github.com/MartinFerret/gtm-memory/issues/3), 11 is [#4](https://github.com/MartinFerret/gtm-memory/issues/4). The files left in `issues/` are the closed tickets of v0.1, kept as the record of how it was built.
