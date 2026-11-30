@@ -59,6 +59,7 @@ test('a pending proposal is listed with its preview and the exact words that sup
     {
       id: proposalId,
       accountName: 'Boulangerie synthétique',
+      synthetic: true,
       actionType: 'create_company',
       preview: { before: null, after: { city: 'Testville' } },
       citations: [{ statement: "N'a pas de site web", quote: "On n'a pas de site", speaker: 'Mme Durand', authority: 'model_extraction', sourceKind: 'call_transcript', sourceDate: '2026-11-03' }],
@@ -108,4 +109,40 @@ test('outcomes can be simulated in the demo, and the route does not exist anywhe
   const refused = await real.request('/api/demo/simulate-week', { method: 'POST' });
   expect(refused.status).toBe(404);
   expect((await (await real.request('/api/results')).json()).canSimulate).toBe(false);
+});
+
+test('a proposal carries the lowest confidence among its cited facts, and each fact its own confidence, value and context', async () => {
+  const source = (await db.pool.query(`select id from source limit 1`)).rows[0].id;
+  const segment = (
+    await db.pool.query(
+      `insert into source_segment (source_id, ordinal, speaker_role, speaker_label, text, start_char, end_char)
+       values ($1, 1, 'us', 'Martin', 'Entendu. Je vous rappelle mardi prochain.', 19, 60) returning id`,
+      [source],
+    )
+  ).rows[0].id;
+  const fact = async (type: string, value: object, confidence: number, quote: string) =>
+    (
+      await db.pool.query(
+        `insert into fact (account_id, type, attribute, value, value_text, authority, confidence, source_id, segment_id, quote, speaker_label, valid_from, recorded_at)
+         values ($1, $2, $2, $3, $4, 'model_extraction', $5, $6, $7, $4, 'Martin', '2026-11-03T12:00:00Z', now()) returning id`,
+        [accountId, type, JSON.stringify(value), quote, confidence, source, segment],
+      )
+    ).rows[0].id as string;
+  const nextStep = await fact('next_step', { text: 'Je vous rappelle mardi prochain', dueText: 'mardi prochain', dueDate: '2026-11-10' }, 1, 'Je vous rappelle mardi prochain');
+  const status = await fact('status', { text: 'Entendu', stage: 'curious' }, 0.6, 'Entendu');
+  const deal = { name: 'Boulangerie synthétique', amount: 1500 };
+  await createProposal({ db: db.pool, clock }, {
+    accountId, origin: 'qualify_lead', actionType: 'create_deal', approachId: null, payload: deal,
+    preview: { before: null, after: deal }, citations: [{ factId: nextStep, role: 'supports' }, { factId: status, role: 'supports' }],
+  });
+
+  const listed = (await (await app.request('/api/proposals?status=pending')).json()) as { actionType: string; lowestConfidence: number; citations: Record<string, unknown>[] }[];
+  const byAction = Object.fromEntries(listed.map((p) => [p.actionType, p]));
+
+  expect(byAction.create_company!.lowestConfidence).toBeCloseTo(0.9);
+  expect(byAction.create_deal!.lowestConfidence).toBeCloseTo(0.6);
+  expect(byAction.create_deal!.citations).toMatchObject([
+    { type: 'next_step', confidence: 1, value: { dueDate: '2026-11-10' }, context: 'Entendu. Je vous rappelle mardi prochain.' },
+    { type: 'status', confidence: expect.closeTo(0.6), value: { stage: 'curious' } },
+  ]);
 });

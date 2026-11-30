@@ -1,0 +1,72 @@
+@switch (store.state()) {
+  @case ('loading') {
+    <section class="queue" aria-busy="true" aria-label="Proposals waiting for your decision">
+      <p class="visually-hidden" role="status">Loading proposals…</p>
+      <ul>
+        @for (s of skeletons; track s) {
+          <li class="skeleton placeholder"></li>
+        }
+      </ul>
+    </section>
+    <div class="pane"><div class="skeleton sheet-placeholder"></div></div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <h2>The proposals could not be loaded</h2>
+      <p>Nothing was changed. Check that the server is running, then try again.</p>
+      <button type="button" class="btn" (click)="store.reload()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (selected(); as current) {
+      <section class="queue" aria-label="Proposals waiting for your decision">
+        <header>
+          <p>{{ proposals().length }} waiting</p>
+          <p class="hint"><kbd>J</kbd> <kbd>K</kbd> to move</p>
+        </header>
+        <ul>
+          @for (p of proposals(); track p.id) {
+            <li>
+              <button type="button" class="card" [attr.data-proposal]="p.id" [attr.aria-current]="p.id === current.id ? 'true' : null" (click)="selectedId.set(p.id)">
+                <span class="top">
+                  <span class="name">{{ name(p) }}</span>
+                  @if (p.synthetic) {
+                    <span class="badge synthetic">synthetic</span>
+                  }
+                  <time class="age" [attr.datetime]="p.createdAt">{{ age(p) }}</time>
+                </span>
+                <span class="meta">
+                  <span class="badge">{{ badge(p) }}</span>
+                  @if (p.status === 'failed') {
+                    <span class="badge failed">Write failed</span>
+                  }
+                </span>
+                @if (p.lowestConfidence !== null) {
+                  <span class="confidence" [class.low]="p.lowestConfidence < 1">
+                    <span class="bar" aria-hidden="true"><span [style.width]="percent(p.lowestConfidence)"></span></span>
+                    Lowest confidence among cited facts: {{ percent(p.lowestConfidence) }}
+                  </span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <div class="pane">
+        @if (last(); as message) {
+          <p class="notice" role="status">{{ message }}</p>
+        }
+        <app-proposal-detail [proposal]="current" [position]="position()" (decided)="onDecided(current, $event)" />
+      </div>
+    } @else {
+      <div class="state">
+        @if (last(); as message) {
+          <p class="notice" role="status">{{ message }}</p>
+        }
+        <h2>Nothing is waiting</h2>
+        <p>New proposals appear here after a lead is qualified or a call is processed. Nothing is written to the CRM in the meantime.</p>
+      </div>
+    }
+  }
+}

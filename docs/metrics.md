@@ -46,6 +46,14 @@ What it says:
 - **These 10 cases were read while changing the instructions.** They are a development set and overstate what to expect on new conversations. The 30 cases still to write will be reported separately.
 - 10 cases is too few for the per-type figures to be stable: one fact moves a type by 10 to 25 points.
 
+### Known extraction errors (kept out of the scored cases)
+
+Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by a ticket. They are not counted in the precision and recall above.
+
+| Case | Error | Seen with | State | Ticket |
+|---|---|---|---|---|
+| `k01-budget-pris-pour-statut` | "Pas plus de 1500 euros" returned as a budget, then again as a status (stage `curious`, confidence 0.8) | `openai/gpt-oss-20b`, prompt `extract-facts/2`, recorded answer of the demo call | open | `.scratch/loop-v1/issues/09-budget-read-as-status.md` |
+
 ### Memory: explicit update step against add-only (14 cases)
 
 Run `memory-all-record-20261128T181802Z`.

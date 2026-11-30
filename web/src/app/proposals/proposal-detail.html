@@ -1,0 +1,107 @@
+@let p = proposal();
+<article class="sheet" [attr.aria-labelledby]="'title-' + p.id">
+  <header>
+    <h2 [id]="'title-' + p.id">
+      {{ title() }}
+      @if (p.synthetic) {
+        <span class="badge synthetic">synthetic</span>
+      }
+    </h2>
+    @if (p.approach; as approach) {
+      <p class="approach">Approach: {{ approach.segment }}, {{ approach.angle }}, by {{ approach.channel }}</p>
+    }
+  </header>
+
+  @if (p.status === 'failed') {
+    <p class="alert" role="alert">Approved, but not done: {{ p.failure }}</p>
+  }
+
+  <section [attr.aria-labelledby]="'change-' + p.id">
+    <h3 [id]="'change-' + p.id">What changes in the CRM</h3>
+    <div class="change">
+      <div class="record now">
+        <h4>Now</h4>
+        @if (p.preview.before) {
+          <dl>
+            @for (row of rows(); track row.key) {
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.before }}</dd>
+            }
+          </dl>
+        } @else {
+          <p>{{ nothingYet() }}</p>
+        }
+      </div>
+      <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div class="record next">
+        <h4>After you approve</h4>
+        <dl>
+          @for (row of rows(); track row.key) {
+            <dt>{{ row.label }}</dt>
+            <dd [class.empty]="row.empty">
+              @if (mode() === 'editing' && row.editable) {
+                <input
+                  type="text"
+                  [attr.aria-label]="row.label + ' after approval'"
+                  [value]="raw(p.payload[row.key])"
+                  (input)="edit(row.key, $any($event.target).value)"
+                />
+              } @else {
+                {{ row.after }}
+              }
+            </dd>
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section [attr.aria-labelledby]="'why-' + p.id">
+    <h3 [id]="'why-' + p.id">Why</h3>
+    @if (p.citations.length) {
+      <ul class="proofs">
+        @for (c of p.citations; track $index) {
+          <li><app-evidence-item [citation]="c" /></li>
+        }
+      </ul>
+    } @else {
+      <p class="no-proof">No fact is cited for this proposal.</p>
+    }
+  </section>
+</article>
+
+<footer class="actions">
+  @if (error(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  @if (p.status === 'failed') {
+    <div class="buttons">
+      <button type="button" class="btn primary" [disabled]="sending()" (click)="retry()">Try again</button>
+    </div>
+  } @else if (mode() === 'rejecting') {
+    <label [for]="'reason-' + p.id">What is wrong with this proposal?</label>
+    <textarea [id]="'reason-' + p.id" rows="2" [value]="reason()" (input)="reason.set($any($event.target).value)" (keydown.escape)="cancel()"></textarea>
+    <div class="buttons">
+      <button type="button" class="btn danger" [disabled]="!canReject() || sending()" (click)="reject()">Reject the proposal</button>
+      <button type="button" class="btn" [disabled]="sending()" (click)="cancel()">Cancel</button>
+    </div>
+  } @else if (mode() === 'editing') {
+    <div class="buttons">
+      <button type="button" class="btn primary" [disabled]="sending()" (click)="approve()">Approve with my changes</button>
+      <button type="button" class="btn" [disabled]="sending()" (click)="cancel()">Discard changes</button>
+    </div>
+  } @else {
+    <div class="buttons">
+      <button type="button" class="btn primary" aria-keyshortcuts="A" [disabled]="sending()" (click)="approve()">
+        Approve and write to the CRM <kbd aria-hidden="true">A</kbd>
+      </button>
+      <button type="button" class="btn" aria-keyshortcuts="E" [disabled]="sending()" (click)="startEdit()">Edit <kbd aria-hidden="true">E</kbd></button>
+      <button type="button" class="btn" aria-keyshortcuts="R" [disabled]="sending()" (click)="startReject()">Reject <kbd aria-hidden="true">R</kbd></button>
+      @if (position(); as where) {
+        <span class="position">{{ where }}</span>
+      }
+    </div>
+  }
+</footer>

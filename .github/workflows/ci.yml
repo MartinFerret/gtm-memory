@@ -42,4 +42,6 @@ jobs:
       - name: Memory eval, all cases, replayed
         run: pnpm --filter server eval:memory:all
       - run: pnpm --filter web exec ng test --watch=false
+      - name: Colour contrast of the design tokens, WCAG AA, light and dark
+        run: node --test web/scripts/contrast.test.mjs
       - run: pnpm --filter web build

@@ -12,11 +12,19 @@ export interface Citation {
   speaker: string | null;
   sourceKind: string;
   sourceDate: string;
+  /** 0 to 1. Always 1 for facts that were not read by a model. */
+  confidence: number;
+  /** The typed value of the fact, for example a resolved due date. */
+  value: Record<string, unknown>;
+  /** The whole segment the quote was cut from. */
+  context: string | null;
 }
 
 export interface Proposal {
   id: string;
   accountName: string;
+  /** The account is invented for the demo or the evals. */
+  synthetic: boolean;
   actionType: string;
   status: string;
   payload: Record<string, unknown>;
@@ -25,6 +33,8 @@ export interface Proposal {
   createdAt: string;
   failure: string | null;
   citations: Citation[];
+  /** The lowest confidence among the cited facts. Null when nothing is cited. */
+  lowestConfidence: number | null;
 }
 
 export interface DecisionResult {

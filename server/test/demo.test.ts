@@ -6,7 +6,7 @@ import { replayModel } from '../src/adapters/replay-model.ts';
 import { demoFixtures, seedDemo, simulateWeek } from '../src/demo/seed.ts';
 import { EnvironmentMismatchError } from '../src/environment.ts';
 import { getScoreboard } from '../src/measurement/scoreboard.ts';
-import { systemClock } from '../src/ports/clock.ts';
+import { fixedClock, systemClock } from '../src/ports/clock.ts';
 import { fakeCrm } from '../src/ports/crm.ts';
 import { createTestDb, type TestDb } from './helpers/test-db.ts';
 
@@ -22,8 +22,10 @@ afterAll(async () => {
 });
 
 // The demo runs on the model's real answers, recorded once: no key, no network.
+// It is played months after the recording: the replay must not depend on the day it runs.
+const clock = fixedClock('2027-03-01T09:00:00Z');
 const deps = () => ({
-  db: db.pool, crm: fakeCrm(), clock: systemClock, environment: 'demo' as const, dataDir,
+  db: db.pool, crm: fakeCrm(), clock, environment: 'demo' as const, dataDir,
   model: replayModel(new URL('recordings/', demoFixtures).pathname),
 });
 

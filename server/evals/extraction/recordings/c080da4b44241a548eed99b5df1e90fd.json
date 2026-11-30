@@ -1,0 +1,129 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1157,
+    "outputTokens": 735
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "On est une boulangerie de quartier",
+        "statement": "On est une boulangerie de quartier",
+        "attribute": "sector",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 1,
+        "quote": "on est trois avec mon mari et l'apprentie",
+        "statement": "on est trois avec mon mari et l'apprentie",
+        "attribute": "company_size",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "Non, on n'a pas de site",
+        "statement": "Non, on n'a pas de site",
+        "attribute": "has_website",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "juste une page Facebook que ma nièce tient à jour",
+        "statement": "juste une page Facebook que ma nièce tient à jour",
+        "attribute": "online_presence",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "icp_attribute",
+        "segment": 3,
+        "quote": "Les clients nous demandent souvent nos horaires pendant les fêtes",
+        "statement": "Les clients nous demandent souvent nos horaires pendant les fêtes",
+        "attribute": "current_tools",
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 5,
+        "quote": "c'est mon mari, Gérard, qui décide pour les dépenses",
+        "statement": "c'est mon mari, Gérard, qui décide pour les dépenses",
+        "attribute": null,
+        "person_name": "Gérard",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "budget",
+        "segment": 5,
+        "quote": "Pas plus de 1500 euros",
+        "statement": "Pas plus de 1500 euros",
+        "attribute": null,
+        "person_name": null,
+        "amount": 1500,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 6,
+        "quote": "Je vous rappelle mardi prochain avec une proposition",
+        "statement": "Je vous rappelle mardi prochain avec une proposition",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "mardi prochain",
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "status",
+        "segment": 5,
+        "quote": "Pas plus de 1500 euros",
+        "statement": "Pas plus de 1500 euros",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": "curious",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

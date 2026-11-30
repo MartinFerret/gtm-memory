@@ -5,7 +5,7 @@ import { assertSyntheticOnly, type Environment } from '../environment.ts';
 import { EXTRACTION_PROMPT_VERSION, extractFacts } from '../extraction/extract-facts.ts';
 import { recordFirstOutbound, runDueOutcomeChecks } from '../measurement/outcomes.ts';
 import { updateMemory } from '../memory/update-memory.ts';
-import type { Clock } from '../ports/clock.ts';
+import { fixedClock, type Clock } from '../ports/clock.ts';
 import type { Crm } from '../ports/crm.ts';
 import { fakeLeadSource } from '../ports/lead-source.ts';
 import type { StructuredModel } from '../ports/model.ts';
@@ -36,7 +36,7 @@ export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; fact
      on conflict (segment, angle, channel) do nothing`,
   );
 
-  const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] };
+  const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as DemoLeads;
   await ingestLeadsOnce(deps, leads);
 
   const note = await readFile(new URL('call-boulangerie-durand.txt', demoFixtures), 'utf8');
@@ -56,10 +56,22 @@ export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; fact
   return { accounts: await count('account'), facts: await count('fact where superseded_at is null'), proposals: await count('proposal') };
 }
 
-async function ingestLeadsOnce(deps: DemoDeps, leads: { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] }) {
+interface DemoLeads {
+  /** When the synthetic scrape is said to have happened. */
+  scrapedAt: string;
+  actor: string;
+  input: Record<string, unknown>;
+  costUsd: string;
+  items: unknown[];
+}
+
+async function ingestLeadsOnce(deps: DemoDeps, leads: DemoLeads) {
   const { ingestLeads } = await import('../sources/ingest-leads.ts');
+  // The scrape has its own date, like the call has. Dating it "today" would put today's date into
+  // the facts, then into the memory-update prompt, and the recorded answers would stop matching
+  // the day after they were recorded.
   await ingestLeads(
-    { ...deps, leadSource: fakeLeadSource({ costUsd: leads.costUsd, items: leads.items, providerRunId: 'synthetic-demo-run' }) },
+    { ...deps, clock: fixedClock(leads.scrapedAt), leadSource: fakeLeadSource({ costUsd: leads.costUsd, items: leads.items, providerRunId: 'synthetic-demo-run' }) },
     { actor: leads.actor, input: leads.input },
   );
 }

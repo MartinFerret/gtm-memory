@@ -14,6 +14,7 @@ Status: draft for review, 2026-11-28. Source: `docs/spec.md`.
 | 06 | Approve in the UI, write to the HubSpot test account, verify | 05 |
 | 07 | An outcome comes back into memory as evidence | 06 |
 | 08 | The loop in one command: demo, action evals, nightly run, README | 07 |
+| 09 | Bug: a budget ceiling is extracted a second time as a status | none |
 
 02 and 03 can run in parallel. Step 1 ends with a stop for review.
 
