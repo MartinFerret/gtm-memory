@@ -87,6 +87,19 @@
       <button type="button" class="btn danger" [disabled]="!canReject() || sending()" (click)="reject()">Reject the proposal</button>
       <button type="button" class="btn" [disabled]="sending()" (click)="cancel()">Cancel</button>
     </div>
+  } @else if (mode() === 'confirming') {
+    <div class="confirm" role="group" [attr.aria-labelledby]="'confirm-' + p.id">
+      <p [id]="'confirm-' + p.id" class="summary">{{ summary() }}</p>
+      <div class="buttons">
+        <button type="button" class="btn primary" aria-keyshortcuts="Enter" [disabled]="sending()" (click)="confirm()">
+          Confirm and write <kbd aria-hidden="true">Enter</kbd>
+        </button>
+        <button type="button" class="btn" aria-keyshortcuts="Escape" [disabled]="sending()" (click)="backFromConfirmation()">
+          Cancel <kbd aria-hidden="true">Esc</kbd>
+        </button>
+        <span class="position">This writes to your real CRM.</span>
+      </div>
+    </div>
   } @else if (mode() === 'editing') {
     <div class="buttons">
       <button type="button" class="btn primary" [disabled]="sending()" (click)="approve()">Approve with my changes</button>

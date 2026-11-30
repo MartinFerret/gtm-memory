@@ -23,7 +23,17 @@ test('health answers with the environment and produces one span', async () => {
   const response = await app.request('/api/health');
 
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ status: 'ok', environment: 'demo', crm: 'simulated' });
+  expect(await response.json()).toEqual({ status: 'ok', environment: 'demo', crm: 'simulated', confirmWrites: false });
   const spans = exporter.getFinishedSpans();
   expect(spans.map((s) => s.name)).toEqual(['health']);
+});
+
+test('only writes to the real CRM ask for a second confirmation: the server decides, from its environment and its CRM', async () => {
+  const confirmWrites = async (environment: 'demo' | 'real', crmMode: 'simulated' | 'hubspot') => {
+    const app = createApp({ db: db.pool, environment, crm: fakeCrm(), crmMode, clock: systemClock });
+    return ((await (await app.request('/api/health')).json()) as { confirmWrites: boolean }).confirmWrites;
+  };
+  expect(await confirmWrites('real', 'hubspot')).toBe(true);
+  expect(await confirmWrites('demo', 'hubspot')).toBe(false);
+  expect(await confirmWrites('demo', 'simulated')).toBe(false);
 });

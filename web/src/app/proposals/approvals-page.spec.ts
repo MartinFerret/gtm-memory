@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ServerStatus } from '../server-status';
 import { ApprovalsPage } from './approvals-page';
 import { NOW } from './labels';
 import { Proposal } from './proposals-api';
@@ -32,10 +34,12 @@ describe('ApprovalsPage', () => {
     await fixture.whenStable();
   }
 
+  const confirmWrites = signal(false);
+
   async function render(pending: Proposal[] | 'error' | 'never', failed: Proposal[] = []) {
     await TestBed.configureTestingModule({
       imports: [ApprovalsPage],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: NOW, useValue: () => new Date('2026-11-04T10:00:00.000Z') }],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: NOW, useValue: () => new Date('2026-11-04T10:00:00.000Z') }, { provide: ServerStatus, useValue: { confirmWrites } }],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ApprovalsPage);
@@ -115,6 +119,31 @@ describe('ApprovalsPage', () => {
     expect(page.querySelector('[role="status"]')?.textContent).toContain('Compte B: written to the CRM and checked by reading it back.');
     await flush([make('A'), make('C')]);
     expect(current()).toBe('Compte C');
+  });
+
+  it('on the real CRM, A opens the confirmation instead of writing; Enter writes, and J, K, A wait behind it', async () => {
+    confirmWrites.set(true);
+    await render([make('A'), make('B')]);
+    await press('a');
+    http.expectNone('/api/proposals/A/decision');
+    expect(page.querySelector('.confirm .summary')?.textContent).toBe('Create company "Compte A", 1 field in HubSpot');
+    await press('a');
+    http.expectNone('/api/proposals/A/decision');
+    await press('Enter');
+    http.expectOne('/api/proposals/A/decision').flush({ status: 'verified' });
+    await fixture.whenStable();
+    await flush([make('B')]);
+    confirmWrites.set(false);
+  });
+
+  it('on the real CRM, Escape leaves the confirmation without writing', async () => {
+    confirmWrites.set(true);
+    await render([make('A')]);
+    await press('a');
+    await press('Escape');
+    expect(page.querySelector('.confirm')).toBeNull();
+    http.expectNone('/api/proposals/A/decision');
+    confirmWrites.set(false);
   });
 
   it('E opens the fields for editing and sends nothing', async () => {

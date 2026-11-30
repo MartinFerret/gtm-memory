@@ -4,6 +4,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { ServerStatus } from './server-status';
 
 describe('App shell', () => {
   let http: HttpTestingController;
@@ -51,6 +52,18 @@ describe('App shell', () => {
     const page = await render({ status: 'ok', environment: 'demo' }, [{ id: 'a' }, { id: 'b' }]);
     expect(page.querySelector('nav .count')?.textContent).toBe(', 2 waiting');
     TestBed.resetTestingModule();
+  });
+
+  it('asks for a confirmation of writes until the server has said otherwise, and when it is unreachable', async () => {
+    const status = TestBed.inject(ServerStatus);
+    expect(status.confirmWrites()).toBe(true);
+    await render({ status: 'ok', environment: 'demo', crm: 'simulated', confirmWrites: false } as never);
+    expect(status.confirmWrites()).toBe(false);
+  });
+
+  it('a server that does not say whether writes are confirmed is treated as the real CRM', async () => {
+    await render({ status: 'ok', environment: 'real', crm: 'hubspot' });
+    expect(TestBed.inject(ServerStatus).confirmWrites()).toBe(true);
   });
 
   it('switches between light and dark, and says which is on', async () => {

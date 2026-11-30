@@ -135,8 +135,13 @@ dd input {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
-label {
+label,
+.summary {
   font-weight: 600;
+}
+.confirm {
+  display: grid;
+  gap: 0.625rem;
 }
 textarea {
   width: 100%;

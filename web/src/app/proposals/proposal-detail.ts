@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { EvidenceItem } from './evidence-item';
-import { actionTitle, displayName, fieldLabels, missingRecord } from './labels';
+import { ServerStatus } from '../server-status';
+import { actionSummary, actionTitle, displayName, fieldLabels, missingRecord } from './labels';
 import { DecisionResult, Proposal, ProposalsApi } from './proposals-api';
 
-type Mode = 'idle' | 'editing' | 'rejecting';
+type Mode = 'idle' | 'editing' | 'rejecting' | 'confirming';
 
 /** One proposal, laid out for a decision: what would change in the CRM, why, and the three answers. */
 @Component({
@@ -12,11 +13,13 @@ type Mode = 'idle' | 'editing' | 'rejecting';
   imports: [EvidenceItem],
   templateUrl: './proposal-detail.html',
   styleUrl: './proposal-detail.css',
+  host: { '(document:keydown.enter)': 'onEnter($event)', '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class ProposalDetail {
   private readonly api = inject(ProposalsApi);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly server = inject(ServerStatus);
 
   readonly proposal = input.required<Proposal>();
   /** Where this proposal stands in the queue, for example "2 of 4". */
@@ -59,15 +62,54 @@ export class ProposalDetail {
   /** The three answers are open: nothing is being typed or sent, and the last write did not fail. */
   readonly canDecide = computed(() => this.mode() === 'idle' && !this.sending() && this.proposal().status !== 'failed');
 
-  approve(): void {
-    if (this.sending() || this.mode() === 'rejecting' || this.proposal().status === 'failed') return;
+  /** The values that would be written, with what the operator typed over them. Undefined when nothing was changed. */
+  private readonly editedPayload = computed(() => {
     const edits = this.edits();
     const original = this.proposal().payload;
     const changed = Object.keys(edits).filter((k) => edits[k] !== this.raw(original[k]));
-    const edited = changed.length
-      ? { ...original, ...Object.fromEntries(changed.map((k) => [k, this.parse(edits[k]!, original[k])])) }
-      : undefined;
-    this.send(this.api.approve(this.proposal().id, edited));
+    return changed.length ? { ...original, ...Object.fromEntries(changed.map((k) => [k, this.parse(edits[k]!, original[k])])) } : undefined;
+  });
+
+  /** What a confirmation repeats before a write to the real CRM: the action, the record, how many fields. */
+  protected readonly summary = computed(() => {
+    const written = { ...this.proposal().preview.after, ...(this.editedPayload() ?? {}) };
+    const fields = Object.values(written).filter((v) => v !== null && v !== undefined && v !== '').length;
+    return `${actionSummary(this.proposal().actionType)} "${this.name()}", ${fields} ${fields === 1 ? 'field' : 'fields'} in HubSpot`;
+  });
+
+  /**
+   * Approves. On the real CRM the server asks for a second step: this opens a short confirmation
+   * instead of writing, from the keyboard and from the button alike.
+   */
+  approve(): void {
+    if (this.sending() || this.mode() === 'rejecting' || this.mode() === 'confirming' || this.proposal().status === 'failed') return;
+    if (this.server.confirmWrites()) {
+      this.mode.set('confirming');
+      this.focus('.confirm .primary');
+      return;
+    }
+    this.write();
+  }
+
+  protected confirm(): void {
+    if (this.mode() === 'confirming' && !this.sending()) this.write();
+  }
+
+  protected onEnter(event: Event): void {
+    if (this.mode() !== 'confirming') return;
+    // Also stops the focused button from firing its own click: one Enter is one write.
+    event.preventDefault();
+    this.confirm();
+  }
+
+  protected onEscape(event: Event): void {
+    if (this.mode() !== 'confirming') return;
+    event.preventDefault();
+    this.mode.set('idle');
+  }
+
+  private write(): void {
+    this.send(this.api.approve(this.proposal().id, this.editedPayload()));
   }
 
   startEdit(): void {
@@ -85,6 +127,10 @@ export class ProposalDetail {
   protected cancel(): void {
     this.mode.set('idle');
     this.edits.set({});
+  }
+
+  protected backFromConfirmation(): void {
+    this.mode.set('idle');
   }
 
   protected show(value: unknown): string {

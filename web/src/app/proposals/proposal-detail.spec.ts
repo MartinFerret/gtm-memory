@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ServerStatus } from '../server-status';
 import { ProposalDetail } from './proposal-detail';
 import { DecisionResult, Proposal } from './proposals-api';
 
@@ -29,8 +31,11 @@ describe('ProposalDetail', () => {
   let page: HTMLElement;
   let decisions: DecisionResult[];
 
-  async function render(p: Proposal = proposal) {
-    await TestBed.configureTestingModule({ imports: [ProposalDetail], providers: [provideHttpClient(), provideHttpClientTesting()] }).compileComponents();
+  async function render(p: Proposal = proposal, crm: 'simulated' | 'real' = 'simulated') {
+    await TestBed.configureTestingModule({
+      imports: [ProposalDetail],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ServerStatus, useValue: { confirmWrites: signal(crm === 'real') } }],
+    }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProposalDetail);
     fixture.componentRef.setInput('proposal', p);
@@ -173,5 +178,81 @@ describe('ProposalDetail', () => {
     await fixture.whenStable();
     expect(page.querySelector('textarea')).toBeNull();
     expect(button('Approve and write to the CRM')).toBeTruthy();
+  });
+
+  describe('on the real CRM', () => {
+    const press = async (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      (document.activeElement ?? document.body).dispatchEvent(event);
+      await fixture.whenStable();
+      return event;
+    };
+
+    it('approving first opens a confirmation that sums up the write, and sends nothing', async () => {
+      await render(proposal, 'real');
+      await click('Approve and write to the CRM');
+      http.expectNone('/api/proposals/p1/decision');
+      expect(page.querySelector('.confirm .summary')?.textContent).toBe('Create deal "Boulangerie Test", 3 fields in HubSpot');
+      expect(document.activeElement?.textContent).toContain('Confirm and write');
+    });
+
+    it('Enter confirms and writes once', async () => {
+      await render(proposal, 'real');
+      await click('Approve and write to the CRM');
+      const enter = await press('Enter');
+      expect(enter.defaultPrevented).toBe(true);
+      const request = http.expectOne('/api/proposals/p1/decision');
+      expect(request.request.body).toEqual({ decision: 'approve' });
+      await press('Enter');
+      http.expectNone('/api/proposals/p1/decision');
+      request.flush({ status: 'verified' });
+      expect(decisions).toEqual([{ status: 'verified' }]);
+    });
+
+    it('Escape cancels, nothing is sent, and the three answers are back', async () => {
+      await render(proposal, 'real');
+      await click('Approve and write to the CRM');
+      await press('Escape');
+      http.expectNone('/api/proposals/p1/decision');
+      expect(page.querySelector('.confirm')).toBeNull();
+      expect(button('Approve and write to the CRM')).toBeTruthy();
+    });
+
+    it('the confirm button, clicked, writes; the cancel button does not', async () => {
+      await render(proposal, 'real');
+      await click('Approve and write to the CRM');
+      await click('Cancel');
+      http.expectNone('/api/proposals/p1/decision');
+      await click('Approve and write to the CRM');
+      await click('Confirm and write');
+      http.expectOne('/api/proposals/p1/decision').flush({ status: 'verified' });
+    });
+
+    it('edited values go through the same confirmation, and the summary counts what will really be written', async () => {
+      await render(proposal, 'real');
+      await click('Edit');
+      await type('input[aria-label="Amount after approval"]', '');
+      await click('Approve with my changes');
+      http.expectNone('/api/proposals/p1/decision');
+      expect(page.querySelector('.confirm .summary')?.textContent).toBe('Create deal "Boulangerie Test", 2 fields in HubSpot');
+      await click('Confirm and write');
+      expect(http.expectOne('/api/proposals/p1/decision').request.body).toEqual({
+        decision: 'approve',
+        editedPayload: { name: 'Boulangerie Test (synthétique)', amount: null },
+      });
+    });
+
+    it('a single field is counted in the singular', async () => {
+      await render({ ...proposal, payload: { name: 'X' }, preview: { before: null, after: { name: 'X' } } }, 'real');
+      await click('Approve and write to the CRM');
+      expect(page.querySelector('.confirm .summary')?.textContent).toContain('1 field in HubSpot');
+    });
+  });
+
+  it('Enter does nothing when no confirmation is open', async () => {
+    await render();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await fixture.whenStable();
+    http.expectNone('/api/proposals/p1/decision');
   });
 });

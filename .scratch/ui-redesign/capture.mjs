@@ -29,9 +29,15 @@ const send = (method, params = {}) => new Promise((r) => { pending.set(++id, r);
 
 mkdirSync(outDir, { recursive: true });
 await send('Page.enable');
+let current = null;
 for (const shot of shots) {
   await send('Emulation.setDeviceMetricsOverride', { width: shot.width ?? 1440, height: shot.height ?? 900, deviceScaleFactor: 2, mobile: false });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: shot.scheme ?? 'light' }] });
+  // A shot can pretend the server answered /api/health differently, to show a mode the demo server is never in.
+  if (current) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: current });
+  current = shot.health
+    ? (await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const real = window.fetch; window.fetch = (input, init) => String(input?.url ?? input).endsWith('/api/health') ? Promise.resolve(new Response(${JSON.stringify(JSON.stringify(shot.health))}, { headers: { 'content-type': 'application/json' } })) : real(input, init); }` })).identifier
+    : null;
   await send('Page.navigate', { url: base + shot.path });
   await sleep(shot.settle ?? 1200);
   for (const step of shot.steps ?? []) {

@@ -1,15 +1,10 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, filter, map, of } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { ProposalsStore } from './proposals/proposals-store';
+import { ServerStatus } from './server-status';
 import { ThemeStore } from './theme';
-
-type Health =
-  | { state: 'loading' }
-  | { state: 'up'; environment: 'demo' | 'real'; simulatedCrm: boolean }
-  | { state: 'down' };
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -23,15 +18,7 @@ export class App {
   private readonly proposals = inject(ProposalsStore);
   protected readonly themes = inject(ThemeStore);
 
-  protected readonly health = toSignal(
-    inject(HttpClient)
-      .get<{ environment: 'demo' | 'real'; crm?: 'hubspot' | 'simulated' }>('/api/health')
-      .pipe(
-        map((h): Health => ({ state: 'up', environment: h.environment, simulatedCrm: h.crm === 'simulated' })),
-        catchError(() => of<Health>({ state: 'down' })),
-      ),
-    { initialValue: { state: 'loading' } as Health },
-  );
+  protected readonly health = inject(ServerStatus).health;
 
   /** The page's heading, when the page leaves it to the shell. */
   protected readonly heading = toSignal(

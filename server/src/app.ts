@@ -41,7 +41,13 @@ export function createApp(deps: AppDeps) {
     tracer().startActiveSpan('health', async (span) => {
       try {
         await deps.db.query('select 1');
-        return c.json({ status: 'ok', environment: deps.environment, crm: deps.crmMode });
+        return c.json({
+          status: 'ok',
+          environment: deps.environment,
+          crm: deps.crmMode,
+          // Decided here, not in the UI: a write that reaches the operator's real CRM is confirmed a second time.
+          confirmWrites: deps.environment === 'real' && deps.crmMode === 'hubspot',
+        });
       } finally {
         span.end();
       }

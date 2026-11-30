@@ -7,6 +7,10 @@ const actionTitles: Record<string, string> = {
   create_company: 'Create the company',
   create_deal: 'Create the deal',
 };
+const actionSummaries: Record<string, string> = {
+  create_company: 'Create company',
+  create_deal: 'Create deal',
+};
 const actionBadges: Record<string, string> = {
   create_company: 'New company',
   create_deal: 'New deal',
@@ -49,6 +53,7 @@ const sources: Record<string, string> = {
 };
 
 export const actionTitle = (actionType: string) => actionTitles[actionType] ?? actionType;
+export const actionSummary = (actionType: string) => actionSummaries[actionType] ?? actionType;
 export const actionBadge = (actionType: string) => actionBadges[actionType] ?? actionType;
 export const missingRecord = (actionType: string) => missing[actionType] ?? 'This record does not exist in the CRM yet.';
 export const sourceLabel = (sourceKind: string) => sources[sourceKind] ?? sourceKind;
