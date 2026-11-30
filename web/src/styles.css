@@ -48,14 +48,6 @@
   --danger: #a3271b;
   --danger-wash: #fbece9;
   --focus: #2740c8;
-
-  /* Names used by screens not yet redesigned. */
-  --muted: var(--ink-2);
-  --paper: var(--surface);
-  --approve: var(--after);
-  --approve-wash: var(--after-wash);
-  --quote: var(--warn);
-  --quote-wash: var(--warn-wash);
 }
 
 @media (prefers-color-scheme: dark) {

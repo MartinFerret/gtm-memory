@@ -1,103 +1,115 @@
 :host {
   display: block;
-  max-width: 60rem;
-  padding: 1.5rem 1.5rem 3rem;
+  max-width: 68rem;
+  padding: 1.25rem;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
+.intro {
+  display: grid;
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
 }
-
 .lede {
-  margin: 0.5rem 0 2rem;
-  color: var(--muted);
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.875rem;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+.demo span {
+  flex: 1 1 22rem;
   max-width: 62ch;
 }
 
-section,
-.empty {
-  border-top: 2px solid var(--ink);
-  padding: 1.25rem 0 2rem;
+/* One approach and one window: the reading of the sample first, the counts under it. */
+.card {
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
 }
-
+.card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  padding: 1rem 1.25rem 0;
+}
 h2 {
-  margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
-
-.window {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
 .reading {
-  margin: 0.75rem 0 1rem;
-  padding: 0.625rem 0.875rem;
-  border-left: 3px solid var(--approve);
-  background: var(--approve-wash);
+  margin: 0.75rem 1.25rem 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--after);
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: var(--after-wash);
 }
-
-/* The warning is the most important line on the page while the sample is small. */
+/* While the sample is small, the warning is the most important line of the card. */
 .reading.small {
-  border-left-color: var(--quote);
-  background: var(--quote-wash);
+  border-left-color: var(--warn);
+  background: var(--warn-wash);
   font-weight: 600;
 }
 
+.scroller {
+  overflow-x: auto;
+}
 table {
   width: 100%;
   border-collapse: collapse;
 }
-
 th,
 td {
-  padding: 0.5rem 0.75rem 0.5rem 0;
+  padding: 0.6875rem 1.25rem;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
-
 thead th {
-  font-size: 0.875rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--muted);
 }
-
+tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
 tbody th {
-  font-weight: 400;
+  font-weight: 600;
 }
-
+td {
+  color: var(--ink-2);
+}
 .n {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.demo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin: 0 0 2rem;
-  color: var(--muted);
+.state {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  max-width: 34rem;
+  padding: 2.5rem 0.25rem;
 }
-
-.demo button {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--muted);
-  border-radius: 3px;
-  cursor: pointer;
+.state.empty {
+  padding-top: 1rem;
 }
-
-.demo button:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+.state h2 {
+  font-size: 1.25rem;
+}
+.state p {
+  color: var(--ink-2);
+}
+.placeholder {
+  height: 9rem;
+  margin-bottom: 1rem;
 }

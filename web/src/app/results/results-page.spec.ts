@@ -49,6 +49,31 @@ describe('ResultsPage', () => {
     expect((await render({ minimumPerArm: 30, canSimulate: false, rows: [] })).querySelector('.demo')).toBeNull();
   });
 
+  it('leaves the page title to the shell and names each approach in a heading of its own', async () => {
+    const page = await render({
+      minimumPerArm: 30, canSimulate: false,
+      rows: [{ approach: { id: 'a1', segment: 'Boulangerie sans site', angle: 'Horaires des fêtes', channel: 'phone' }, windowDays: 7, treatment: counts(2, 1), holdout: counts(1, 0), enoughSample: false, reading: 'Sample too small to conclude.' }],
+    });
+    expect(page.querySelector('h1')).toBeNull();
+    expect(page.querySelector('section h2')?.textContent).toBe('Boulangerie sans site, Horaires des fêtes, by phone');
+    expect(page.querySelector('section .window')?.textContent).toBe('after 7 days');
+  });
+
+  it('a failed load explains itself and offers to try again', async () => {
+    await TestBed.configureTestingModule({ imports: [ResultsPage], providers: [provideHttpClient(), provideHttpClientTesting()] }).compileComponents();
+    const fixture = TestBed.createComponent(ResultsPage);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/results').error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('The results could not be loaded');
+    page.querySelector<HTMLButtonElement>('[role="alert"] button')!.click();
+    http.expectOne('/api/results').flush({ minimumPerArm: 30, canSimulate: false, rows: [] });
+    await fixture.whenStable();
+    expect(page.textContent).toContain('No outcome has been measured yet');
+  });
+
   it('says what to expect when nothing has been measured', async () => {
     const page = await render({ minimumPerArm: 30, canSimulate: false, rows: [] });
     expect(page.textContent).toContain('No outcome has been measured yet');
