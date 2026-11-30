@@ -11,8 +11,8 @@ import { groqModel } from '../src/adapters/groq-model.ts';
 import { recordingModel, replayModel } from '../src/adapters/replay-model.ts';
 import { assertSyntheticOnly, type Environment } from '../src/environment.ts';
 import { budgetedModel } from '../src/evals/budget.ts';
-import { loadExtractionCases } from '../src/evals/extraction-cases.ts';
-import { scoreExtraction } from '../src/evals/extraction-score.ts';
+import { loadExtractionCases, loadKnownExtractionErrors } from '../src/evals/extraction-cases.ts';
+import { matches, scoreExtraction } from '../src/evals/extraction-score.ts';
 import { EXTRACTION_PROMPT_VERSION, extractFacts } from '../src/extraction/extract-facts.ts';
 import type { StructuredModel } from '../src/ports/model.ts';
 import { createTestDb, type TestDb } from '../test/helpers/test-db.ts';
@@ -96,5 +96,31 @@ test(`extraction (${mode})`, async () => {
     const thresholds = JSON.parse(await readFile(thresholdsFile, 'utf8')) as { weightedPrecision: number; weightedRecall: number };
     expect(score.weightedPrecision).toBeGreaterThanOrEqual(thresholds.weightedPrecision);
     expect(score.weightedRecall).toBeGreaterThanOrEqual(thresholds.weightedRecall);
+  }
+});
+
+/**
+ * Errors the model was seen to make, one file each, tracked by a ticket. They stay out of the
+ * scored cases so the precision and recall above remain comparable from run to run.
+ * An open error must still be there, a fixed one must stay away: either surprise fails, so the
+ * file and its ticket are updated by a person instead of drifting.
+ */
+test(`known extraction errors (${mode})`, async () => {
+  const known = await loadKnownExtractionErrors();
+  const model: StructuredModel = mode === 'record' ? recordingModel(liveModel(), recordings) : replayModel(recordings);
+
+  const rows = [];
+  for (const c of known) {
+    const account = await db.pool.query<{ id: string }>(`insert into account (display_name, arm, synthetic) values ($1, 'treatment', true) returning id`, [c.id]);
+    await db.pool.query(`insert into account_key (account_id, kind, value) values ($1, 'place_id', $2)`, [account.rows[0]!.id, c.placeId]);
+    const extraction = await extractFacts({ db: db.pool, model, environment: 'demo' }, { kind: c.kind, raw: c.raw });
+    for (const unexpected of c.unexpected) {
+      const stillThere = extraction.candidates.some((candidate) => matches(candidate, unexpected));
+      rows.push({ id: c.id, type: unexpected.type, declared: c.status, observed: stillThere ? 'open' : 'fixed', issue: c.issue });
+    }
+  }
+  console.table(rows);
+  for (const row of rows) {
+    expect(row.observed, `${row.id}: declared ${row.declared}, observed ${row.observed}. Update the case file and ${row.issue}.`).toBe(row.declared);
   }
 });

@@ -1,5 +1,8 @@
 {
-  "comment": "Regression gate for the replayed extraction eval. Set just under the replayed score of run extraction-record-20261128T181659Z (0.8586 precision, 0.8315 recall). Raise it when a recorded run improves; never lower it to make CI pass.",
+  "comment": "Regression gate for the replayed extraction eval. Set just under the replayed score of run extraction-record-20261128T181659Z (0.8586 precision, 0.8315 recall), after seeing it: see docs/decisions/0022-eval-thresholds.md. A threshold is never lowered to make CI pass, and is set before any new set of cases is scored.",
   "weightedPrecision": 0.85,
-  "weightedRecall": 0.83
+  "weightedRecall": 0.83,
+  "setOn": "2026-11-28",
+  "setFrom": "extraction-record-20261128T181659Z",
+  "setAfterSeeingTheScore": true
 }

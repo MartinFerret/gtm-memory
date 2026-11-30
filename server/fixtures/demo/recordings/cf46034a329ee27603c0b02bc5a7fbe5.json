@@ -1,0 +1,13 @@
+{
+  "functionId": "update-memory",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 386,
+    "outputTokens": 123
+  },
+  "object": {
+    "operation": "complete",
+    "targets": [],
+    "reason": "The new fact about sending a quote on Friday adds new information that does not contradict or duplicate the existing fact about calling next Tuesday with a proposal."
+  }
+}

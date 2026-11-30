@@ -20,3 +20,6 @@ data/
 
 # Last replayed eval result, for reading only.
 server/evals/.last/
+
+# Made at build time from the replay (ADR 0022): pnpm evals:snapshot.
+web/public/evals-snapshot.json

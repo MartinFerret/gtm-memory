@@ -54,7 +54,8 @@ export class ResultsPage {
     });
   }
 
-  private load(): void {
+  protected load(): void {
+    this.state.set({ kind: 'loading' });
     this.http.get<{ minimumPerArm: number; canSimulate: boolean; rows: ResultRow[] }>('/api/results').subscribe({
       next: (r) => this.state.set({ kind: 'ready', ...r }),
       error: () => this.state.set({ kind: 'error' }),

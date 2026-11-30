@@ -2,8 +2,9 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import type pg from 'pg';
 import { z } from 'zod';
-import type { Environment } from './environment.ts';
-import { decideProposal, executeProposal, ProposalStateError } from './execution/execute-proposal.ts';
+import { EnvironmentMismatchError, type Environment } from './environment.ts';
+import { getAccount, listAccounts } from './memory/account-view.ts';
+import { decideProposal, executeProposal, ProposalChangedError, ProposalStateError } from './execution/execute-proposal.ts';
 import { listProposals } from './execution/list-proposals.ts';
 import { simulateWeek } from './demo/seed.ts';
 import { getScoreboard, MIN_ACCOUNTS_PER_ARM } from './measurement/scoreboard.ts';
@@ -15,7 +16,7 @@ export interface AppDeps {
   db: pg.Pool;
   environment: Environment;
   crm: Crm;
-  /** "simulated" when no CRM token is set: writes go to an in-memory CRM. */
+  /** "simulated" in the demo, always: writes go to an in-memory CRM. */
   crmMode: 'hubspot' | 'simulated';
   clock: Clock;
   /** Directory of the built UI, served by this same process. */
@@ -32,7 +33,10 @@ export function createApp(deps: AppDeps) {
   const app = new Hono();
 
   app.onError((error, c) => {
+    if (error instanceof ProposalChangedError) return c.json({ error: error.message, status: 'pending' }, 409);
     if (error instanceof ProposalStateError) return c.json({ error: error.message }, 409);
+    // A refusal the operator can read: for example a synthetic account in the real environment.
+    if (error instanceof EnvironmentMismatchError) return c.json({ error: error.message }, 409);
     console.error(error);
     return c.json({ error: 'Unexpected server error. See the server log.' }, 500);
   });
@@ -41,7 +45,13 @@ export function createApp(deps: AppDeps) {
     tracer().startActiveSpan('health', async (span) => {
       try {
         await deps.db.query('select 1');
-        return c.json({ status: 'ok', environment: deps.environment, crm: deps.crmMode });
+        return c.json({
+          status: 'ok',
+          environment: deps.environment,
+          crm: deps.crmMode,
+          // Decided here, not in the UI: a write that reaches the operator's real CRM is confirmed a second time.
+          confirmWrites: deps.environment === 'real' && deps.crmMode === 'hubspot',
+        });
       } finally {
         span.end();
       }
@@ -64,6 +74,13 @@ export function createApp(deps: AppDeps) {
     await decideProposal(deps, { proposalId, ...body.data });
     if (body.data.decision === 'reject') return c.json({ status: 'rejected' });
     return c.json(await executeProposal(deps, { proposalId }));
+  });
+
+  app.get('/api/accounts', async (c) => c.json(await listAccounts(deps.db)));
+
+  app.get('/api/accounts/:id', async (c) => {
+    const account = await getAccount(deps.db, c.req.param('id'));
+    return account ? c.json(account) : c.json({ error: 'No such account.' }, 404);
   });
 
   app.get('/api/results', async (c) =>

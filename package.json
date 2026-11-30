@@ -1,6 +1,7 @@
 {
   "name": "gtm-memory",
   "private": true,
+  "repository": "https://github.com/MartinFerret/gtm-memory",
   "type": "module",
   "packageManager": "pnpm@10.34.6",
   "engines": { "node": ">=22.18" },
@@ -9,6 +10,7 @@
     "dev": "pnpm --filter server dev",
     "test": "pnpm --filter server test",
     "typecheck": "pnpm --filter server typecheck",
+    "evals:snapshot": "pnpm --filter server eval:extraction && pnpm --filter server eval:memory:all && pnpm --filter server evals:snapshot",
     "build:web": "pnpm --filter web build"
   }
 }

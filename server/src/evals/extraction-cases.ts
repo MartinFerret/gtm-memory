@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { factTypes } from '../extraction/candidate.ts';
 import type { ExpectedFact } from './extraction-score.ts';
 
-const caseFile = z.object({
+const note = {
   id: z.string(),
   synthetic: z.literal(true),
   kind: z.enum(['call_transcript', 'call_recap']),
@@ -11,6 +11,10 @@ const caseFile = z.object({
   placeId: z.string().startsWith('ChIJ-synthetic-'),
   speakers: z.record(z.string(), z.enum(['us', 'prospect'])),
   turns: z.array(z.object({ speaker: z.string(), text: z.string() })).min(1),
+};
+
+const caseFile = z.object({
+  ...note,
   expected: z.array(
     z.object({
       type: z.enum(factTypes),
@@ -42,9 +46,52 @@ export async function loadExtractionCases(dir: URL = extractionCasesDir): Promis
   return Promise.all(
     files.map(async (file) => {
       const c = caseFile.parse(JSON.parse(await readFile(new URL(file, dir), 'utf8')));
-      const speakers = Object.entries(c.speakers).map(([label, role]) => `${label}=${role}`).join(', ');
-      const raw = [`date: ${c.date}`, `account: ${c.placeId}`, `speakers: ${speakers}`, '---', ...c.turns.map((t) => `${t.speaker}: ${t.text}`), ''].join('\n');
-      return { id: c.id, kind: c.kind, placeId: c.placeId, raw, turns: c.turns, expected: c.expected as ExpectedFact[] };
+      return { id: c.id, kind: c.kind, placeId: c.placeId, raw: rawNote(c), turns: c.turns, expected: c.expected as ExpectedFact[] };
+    }),
+  );
+}
+
+function rawNote(c: { date: string; placeId: string; speakers: Record<string, string>; turns: { speaker: string; text: string }[] }): string {
+  const speakers = Object.entries(c.speakers).map(([label, role]) => `${label}=${role}`).join(', ');
+  return [`date: ${c.date}`, `account: ${c.placeId}`, `speakers: ${speakers}`, '---', ...c.turns.map((t) => `${t.speaker}: ${t.text}`), ''].join('\n');
+}
+
+const knownErrorFile = z.object({
+  ...note,
+  /** open: the model still makes the error. fixed: it no longer does, and must not start again. */
+  status: z.enum(['open', 'fixed']),
+  /** One line, as shown on the Evals screen. */
+  title: z.string(),
+  /** The ticket that tracks it. */
+  issue: z.string(),
+  found: z.string(),
+  unexpected: z.array(
+    z.object({ type: z.enum(factTypes), attribute: z.string().optional(), segment: z.number().int(), evidence: z.string(), why: z.string() }),
+  ).min(1),
+});
+
+/** A wrong fact the model was seen to extract, kept apart from the scored cases so their numbers stay comparable. */
+export interface KnownExtractionError {
+  id: string;
+  status: 'open' | 'fixed';
+  title: string;
+  issue: string;
+  kind: 'call_transcript' | 'call_recap';
+  placeId: string;
+  raw: string;
+  turns: { speaker: string; text: string }[];
+  /** Facts that must not be extracted. Same matching as an expected fact. */
+  unexpected: (ExpectedFact & { why: string })[];
+}
+
+export const knownErrorsDir = new URL('../../evals/extraction/known-errors/', import.meta.url);
+
+export async function loadKnownExtractionErrors(dir: URL = knownErrorsDir): Promise<KnownExtractionError[]> {
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort();
+  return Promise.all(
+    files.map(async (file) => {
+      const c = knownErrorFile.parse(JSON.parse(await readFile(new URL(file, dir), 'utf8')));
+      return { id: c.id, status: c.status, title: c.title, issue: c.issue, kind: c.kind, placeId: c.placeId, raw: rawNote(c), turns: c.turns, unexpected: c.unexpected as KnownExtractionError['unexpected'] };
     }),
   );
 }

@@ -22,6 +22,9 @@ const sharedDomains = new Set([
   'youtube.com', 'google.com', 'goo.gl', 'linktr.ee', 'pagesjaunes.fr', 'tripadvisor.fr',
   'tripadvisor.com', 'thefork.fr', 'lafourchette.com', 'planity.com', 'doctolib.fr', 'booking.com',
   'wixsite.com', 'business.site', 'sites.google.com', 'wordpress.com', 'jimdofree.com',
+  // Stand-ins under the reserved .example domain (RFC 2606), so synthetic fixtures and tests can show
+  // a shared mailbox or a hosted page without naming a real one. They resolve nowhere.
+  'webmail.example', 'social.example',
 ]);
 
 function ownDomain(urlOrEmail: string | undefined): string | undefined {

@@ -46,7 +46,7 @@ export class CrmError extends Error {
 }
 
 /**
- * In-memory CRM for tests and for the demo when no HubSpot token is set. Kept honest by the
+ * In-memory CRM for tests and for the demo, which never talks to HubSpot. Kept honest by the
  * contract suite, which runs the same assertions against it and against HubSpot.
  */
 export function fakeCrm(options: { accountId?: string } = {}) {
@@ -56,7 +56,7 @@ export function fakeCrm(options: { accountId?: string } = {}) {
   let writes = 0;
   let next = 1;
   /** Tests can make the next write fail, or make the CRM silently drop a field. */
-  const faults = { failNextWrite: false, dropAmount: false };
+  const faults = { failNextWrite: false, dropAmount: false, loseNextAnswer: false };
 
   const write = () => {
     writes += 1;
@@ -64,6 +64,14 @@ export function fakeCrm(options: { accountId?: string } = {}) {
       faults.failNextWrite = false;
       throw new CrmError('The CRM did not answer in time.');
     }
+  };
+  /** The write went through, but its answer never came back: the worst case for a retry. */
+  const answer = <T>(value: T): T => {
+    if (faults.loseNextAnswer) {
+      faults.loseNextAnswer = false;
+      throw new CrmError('The CRM did not answer in time.');
+    }
+    return value;
   };
 
   const crm: Crm = {
@@ -76,7 +84,7 @@ export function fakeCrm(options: { accountId?: string } = {}) {
       if (existing) return existing;
       const company = { id: `company-${next++}`, ...fields };
       companies.set(accountId, company);
-      return company;
+      return answer(company);
     },
     async createDeal(accountId, fields) {
       write();
@@ -86,7 +94,7 @@ export function fakeCrm(options: { accountId?: string } = {}) {
       if (!company) throw new CrmError('This account has no company in the CRM yet. Create the company first.');
       const deal = { id: `deal-${next++}`, name: fields.name, amount: faults.dropAmount ? null : fields.amount, stage: 'first', companyId: company.id };
       deals.set(accountId, deal);
-      return deal;
+      return answer(deal);
     },
     async addDealNote(accountId, note) {
       write();
@@ -96,7 +104,7 @@ export function fakeCrm(options: { accountId?: string } = {}) {
       if (existing) return existing;
       const created = { id: `note-${next++}`, body: note.body };
       notes.set(id, created);
-      return created;
+      return answer(created);
     },
     findDealNote: async (accountId, key) => notes.get(`${accountId}:${key}`) ?? null,
   };

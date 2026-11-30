@@ -1,13 +1,11 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
-
-type Health =
-  | { state: 'loading' }
-  | { state: 'up'; environment: 'demo' | 'real'; simulatedCrm: boolean }
-  | { state: 'down' };
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { Heading } from './heading';
+import { ProposalsStore } from './proposals/proposals-store';
+import { ServerStatus } from './server-status';
+import { ThemeStore } from './theme';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -16,13 +14,32 @@ type Health =
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly health = toSignal(
-    inject(HttpClient)
-      .get<{ environment: 'demo' | 'real'; crm?: 'hubspot' | 'simulated' }>('/api/health')
-      .pipe(
-        map((h): Health => ({ state: 'up', environment: h.environment, simulatedCrm: h.crm === 'simulated' })),
-        catchError(() => of<Health>({ state: 'down' })),
-      ),
-    { initialValue: { state: 'loading' } as Health },
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly proposals = inject(ProposalsStore);
+  protected readonly themes = inject(ThemeStore);
+
+  protected readonly health = inject(ServerStatus).health;
+
+  /** The page's heading, when the page leaves it to the shell. */
+  protected readonly heading = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => {
+        let leaf = this.route.snapshot;
+        while (leaf.firstChild) leaf = leaf.firstChild;
+        const title = leaf.data['heading'] as string | undefined;
+        return title ? { title, parent: (leaf.data['parent'] as string | undefined) ?? null } : null;
+      }),
+    ),
+    { initialValue: null },
   );
+  /** The record the page shows, named by the page itself once it has loaded. */
+  protected readonly record = inject(Heading).record;
+
+  protected readonly waiting = computed(() => this.proposals.proposals().length);
+
+  constructor() {
+    this.proposals.ensureLoaded();
+  }
 }

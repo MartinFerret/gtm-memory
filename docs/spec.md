@@ -143,9 +143,9 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 
 ### Two environments that cannot mix
 
-- `demo`: synthetic data, the HubSpot developer test account, a cloud model allowed. Used for the demo, evals and CI.
+- `demo`: synthetic data, a simulated CRM (it never talks to HubSpot, ADR 0019), a cloud model allowed. Used for the demo, evals and CI.
 - `real`: the agency's HubSpot, real leads, local model only.
-- Each has its own database, data directory and credentials. The HubSpot account ID of each is pinned in configuration. The app refuses to start when the token does not match the pinned ID. Evals and seed scripts refuse to run in `real`.
+- Each has its own database, data directory and credentials. The real environment's HubSpot account ID is pinned in configuration. The app refuses to start when the token does not match the pinned ID. Evals and seed scripts refuse to run in `real`.
 
 ### Sources
 
@@ -190,7 +190,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 - Action types in V1: create company, create contact, create deal, change deal stage, add note, create task, and "suggested email" which only displays text to copy.
 - A proposal stores its payload, a before/after preview computed from the live CRM state, the cited facts and evidence, and an idempotency key. HubSpot has no idempotency keys, so the key is enforced by a unique constraint in Postgres and by upsert on a unique property in HubSpot.
 - After a write, `@mferret/done-gate` reads the CRM back and accepts "done" only if the observed state matches the preview. A failed check ends as not done, never as success.
-- The trace identifier is written on a line at the bottom of the CRM note; the mapping table in Postgres is the source of truth. A dedicated property is used instead if the API allows it on the test account.
+- The trace identifier is written on a line at the bottom of the CRM note; the mapping table in Postgres is the source of truth. Whether a dedicated property can hold it is checked with the first real writes (roadmap step 2).
 - Autonomy is a setting per action type and per environment: approval required, or automatic. The system reports eligibility from measured history; only the operator changes the setting. `real` starts and stays at approval required until the operator changes it.
 - Jobs, outcome checks and pending approvals live in Postgres through pg-boss.
 
@@ -218,7 +218,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 - A good test drives a workflow through its public entry and asserts on what an outsider can observe: rows in Postgres, the state of the CRM port, the returned proposal. It does not assert on prompts or internal calls.
 - One seam: workflows run against a real Postgres with the four external ports (model, CRM, lead source, mailbox) and the clock substituted. No other mocking layer.
 - TDD for every module: the test is written first, at that seam.
-- Contract tests keep the fakes honest: the same assertions run against each fake and against the real service (HubSpot test account, Apify, the live model), on demand and weekly. A fake that drifts from the real service fails its contract.
+- Contract tests keep the fakes honest: the same assertions run against each fake and against the real service (Apify, the live model), on demand and weekly. HubSpot's run is switched off: it writes synthetic records and no account may hold them (ADRs 0019, 0021). A fake that drifts from the real service fails its contract.
 - Evals run with Vitest and in-house scorers. Evalite was archived on 2026-11-09.
 - Two suites, kept separate:
   - **Regression**: must pass at 100 %. Every real failure adds a case here once fixed.
@@ -226,7 +226,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 - Datasets, all synthetic, mostly French:
   - Extraction: 40 annotated cases, precision and recall per field, weighted by the business cost of an error.
   - Memory: 30 cases covering contradiction, change over time, authority conflict, duplicate company, staleness.
-  - Actions: 8 cases graded on the final state of the HubSpot test account, with pass^k at k = 3.
+  - Actions: 8 cases graded on the final state of the CRM, with pass^k at k = 3. Against the simulated CRM until step 2; none has been run yet.
 - CI replays recorded model responses: deterministic, free, and it catches regressions in our code, not in the model.
 - A live run goes against Groq at night, inside a token budget. The figures and the split over two nights are in ADR 0014.
 - The same suites can run on the local model from the operator's machine, with no quota. Those results are reported separately in `docs/metrics.md`.

@@ -1,6 +1,7 @@
 import { createDoneGate } from '@mferret/done-gate';
 import { isSpanContextValid } from '@opentelemetry/api';
 import type pg from 'pg';
+import { assertNotSyntheticInReal, type Environment } from '../environment.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { CompanyFields, Crm, DealFields } from '../ports/crm.ts';
 import { tracer } from '../telemetry.ts';
@@ -10,10 +11,28 @@ export class ProposalStateError extends Error {
   override name = 'ProposalStateError';
 }
 
+/** The proposal was sent back to the operator instead of being retried. */
+export class ProposalChangedError extends ProposalStateError {
+  override name = 'ProposalChangedError';
+}
+
 export interface ExecutionDeps {
   db: pg.Pool;
   crm: Crm;
   clock: Clock;
+  environment: Environment;
+}
+
+/** Refuses, before anything is decided or written, a synthetic account in the real environment. */
+async function refuseSyntheticInReal(db: Pick<pg.Pool, 'query'>, environment: Environment, proposalId: string): Promise<void> {
+  if (environment !== 'real') return;
+  const account = (
+    await db.query<{ synthetic: boolean; name: string }>(
+      'select a.synthetic, a.display_name as name from proposal p join account a on a.id = p.account_id where p.id = $1',
+      [proposalId],
+    )
+  ).rows[0];
+  if (account) assertNotSyntheticInReal(environment, account);
 }
 
 export interface ExecutionResult {
@@ -38,12 +57,14 @@ interface ProposalRow {
  * system learns. A decision is final.
  */
 export async function decideProposal(
-  deps: { db: pg.Pool; clock: Clock },
+  deps: { db: pg.Pool; clock: Clock; environment: Environment },
   input: { proposalId: string; decision: 'approve' | 'reject'; reason?: string; editedPayload?: Record<string, unknown> },
 ): Promise<void> {
   if (input.decision === 'reject' && !input.reason?.trim()) {
     throw new Error('Rejecting a proposal needs a reason: say what was wrong with it.');
   }
+  // An approval is a promise to write: it is not taken for an account that may never be written.
+  if (input.decision === 'approve') await refuseSyntheticInReal(deps.db, deps.environment, input.proposalId);
   const now = deps.clock.now();
   const status = input.decision === 'approve' ? 'approved' : 'rejected';
   const updated = await deps.db.query(
@@ -81,6 +102,8 @@ export async function executeProposal(deps: ExecutionDeps, input: { proposalId: 
     const traceId = isSpanContextValid(span.spanContext()) ? span.spanContext().traceId : null;
     try {
       span.setAttribute('gtm.proposal.id', input.proposalId);
+      // Checked again here: this is the last step before the CRM, whatever led to it.
+      await refuseSyntheticInReal(deps.db, deps.environment, input.proposalId);
 
       // Claim the proposal. Only one execution can hold it.
       const claim = await deps.db.connect();
@@ -105,12 +128,40 @@ export async function executeProposal(deps: ExecutionDeps, input: { proposalId: 
             `This proposal is ${found.status}. Only a proposal approved by the operator can be executed.`,
           );
         }
+        if (found.status === 'failed') {
+          // A retry writes what was approved. If a cited fact has stopped being true since, the approval
+          // no longer covers what memory says: the proposal goes back to the operator instead.
+          const moved = (
+            await claim.query<{ value_text: string }>(
+              `select f.value_text from proposal_citation c join fact f on f.id = c.fact_id
+               where c.proposal_id = $1 and f.superseded_at is not null order by f.valid_from, f.id`,
+              [found.id],
+            )
+          ).rows;
+          if (moved.length > 0) {
+            const now = deps.clock.now();
+            await claim.query(
+              `update proposal set status = 'pending', decided_by = null, decided_at = null, decision_reason = null, edited_payload = null where id = $1`,
+              [found.id],
+            );
+            await audit(claim, {
+              at: now, actor: 'system', event: 'proposal_returned_to_pending', entityType: 'proposal', entityId: found.id,
+              detail: { reason: 'memory_changed_since_approval', facts: moved.map((f) => f.value_text) },
+            });
+            await claim.query('commit');
+            throw new ProposalChangedError(
+              `Memory changed since this proposal was approved: ${moved.map((f) => `"${f.value_text}"`).join(', ')} no longer holds. ` +
+                'Nothing was written. The proposal is waiting for your approval again.',
+            );
+          }
+        }
         attempt = Number((await claim.query('select count(*) from action_execution where proposal_id = $1', [found.id])).rows[0].count) + 1;
         await claim.query(`update proposal set status = 'executing' where id = $1`, [found.id]);
         await claim.query('commit');
         proposal = found;
       } catch (error) {
-        await claim.query('rollback').catch(() => {});
+        // Sending a proposal back to the operator is committed before it is reported.
+        if (!(error instanceof ProposalChangedError)) await claim.query('rollback').catch(() => {});
         throw error;
       } finally {
         claim.release();

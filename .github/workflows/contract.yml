@@ -1,9 +1,17 @@
 name: contract
-# Runs the CRM contract against the HubSpot developer test account, so the in-memory fake
-# cannot drift from the real service. Weekly and on demand. It refuses any other kind of account.
+# DISABLED since 2026-11-30. See docs/decisions/0019-separating-demo-and-real.md and
+# docs/decisions/0021-contract-tests-for-fakes.md.
+#
+# This workflow ran the CRM contract against a HubSpot developer test account, weekly, so the
+# in-memory fake could not drift from the real service. The contract creates synthetic
+# companies, deals and notes. The operator decided to have a single HubSpot account, his own
+# standard one, and nothing synthetic is ever written to it: there is no account left where
+# this run is allowed. The demo no longer talks to HubSpot at all.
+#
+# The schedule is removed and the job is switched off, so nothing runs and nothing is red.
+# The fake is still held to the contract on every push (ci.yml). Roadmap step 2 decides how
+# HubSpot is held to it again.
 on:
-  schedule:
-    - cron: "23 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -11,6 +19,7 @@ permissions:
 
 jobs:
   hubspot:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +29,4 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - env:
-          HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
-          HUBSPOT_ACCOUNT_ID_DEMO: ${{ secrets.HUBSPOT_ACCOUNT_ID_DEMO }}
-        run: pnpm --filter server test:contract
+      - run: pnpm --filter server test:contract

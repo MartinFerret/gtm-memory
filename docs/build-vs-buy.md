@@ -28,6 +28,6 @@ Rule: buy the commonplace, build what differentiates. "Buy" includes free tiers;
 | Proposals, citations, audit log | Build | Postgres tables; the database itself refuses a proposal for a holdout account | The approval gate is the product's promise. |
 | Scheduler | Open source | pg-boss, one hourly sweep | ADR 0009. Due dates stay in our own table. |
 | Write verification | Open source (the author's own) | `@mferret/done-gate` | "Written" is a claim until the CRM is read back. |
-| CRM | Buy (free tier) | HubSpot, behind a port with a contract suite | We act in the existing tool and rebuild none of it. An in-memory CRM runs the demo when no token is set. |
+| CRM | Buy (free tier) | HubSpot, behind a port with a contract suite | We act in the existing tool and rebuild none of it. An in-memory CRM runs the demo, always (ADR 0019). |
 | Outcome measurement | Build | Checks at 7 and 30 days for both arms, evidence written back as facts, a scoreboard of counts | ADR 0018. The part nobody ships in open source. |
 | UI | Build, on Angular | Approval queue and results | ADR 0016. |

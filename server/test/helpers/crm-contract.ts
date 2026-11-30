@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import type { Crm } from '../../src/ports/crm.ts';
 
 /**
- * What every CRM adapter must do. Runs against the fake on every push, and against the
- * HubSpot test account on demand and weekly, so the fake cannot drift from the real thing.
+ * What every CRM adapter must do. Runs against the fake on every push. The run against
+ * HubSpot is switched off: it writes synthetic records and no account may hold them (ADR 0021).
  * Account IDs are random: the suite can run again and again on the same CRM.
  */
 export function crmContract(name: string, makeCrm: () => Crm | Promise<Crm>) {

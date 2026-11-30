@@ -5,13 +5,16 @@ import { assertSyntheticOnly, type Environment } from '../environment.ts';
 import { EXTRACTION_PROMPT_VERSION, extractFacts } from '../extraction/extract-facts.ts';
 import { recordFirstOutbound, runDueOutcomeChecks } from '../measurement/outcomes.ts';
 import { updateMemory } from '../memory/update-memory.ts';
-import type { Clock } from '../ports/clock.ts';
+import { fixedClock, type Clock } from '../ports/clock.ts';
 import type { Crm } from '../ports/crm.ts';
 import { fakeLeadSource } from '../ports/lead-source.ts';
 import type { StructuredModel } from '../ports/model.ts';
 import { demoObserver } from '../ports/outcome-observer.ts';
 
 export const demoFixtures = new URL('../../fixtures/demo/', import.meta.url);
+
+/** The synthetic call notes, in the order they happened. */
+export const demoCalls = ['call-boulangerie-durand.txt', 'call-boulangerie-durand-2.txt'];
 
 export interface DemoDeps {
   db: pg.Pool;
@@ -36,12 +39,15 @@ export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; fact
      on conflict (segment, angle, channel) do nothing`,
   );
 
-  const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] };
+  const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as DemoLeads;
   await ingestLeadsOnce(deps, leads);
 
-  const note = await readFile(new URL('call-boulangerie-durand.txt', demoFixtures), 'utf8');
-  const known = await deps.db.query(`select 1 from source where kind = 'call_transcript'`);
-  if (known.rowCount === 0) {
+  // Two calls with the same prospect, two weeks apart: the second one changes what the first one said.
+  for (const file of demoCalls) {
+    const note = await readFile(new URL(file, demoFixtures), 'utf8');
+    const date = /^date: (\S+)/m.exec(note)?.[1];
+    const known = await deps.db.query(`select 1 from source where kind = 'call_transcript' and occurred_at::date = $1::date`, [date]);
+    if (known.rowCount !== 0) continue;
     const extraction = await extractFacts(deps, { kind: 'call_transcript', raw: note });
     await updateMemory(deps, {
       accountId: extraction.accountId, sourceId: extraction.sourceId, sourceDate: extraction.sourceDate,
@@ -56,10 +62,22 @@ export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; fact
   return { accounts: await count('account'), facts: await count('fact where superseded_at is null'), proposals: await count('proposal') };
 }
 
-async function ingestLeadsOnce(deps: DemoDeps, leads: { actor: string; input: Record<string, unknown>; costUsd: string; items: unknown[] }) {
+interface DemoLeads {
+  /** When the synthetic scrape is said to have happened. */
+  scrapedAt: string;
+  actor: string;
+  input: Record<string, unknown>;
+  costUsd: string;
+  items: unknown[];
+}
+
+async function ingestLeadsOnce(deps: DemoDeps, leads: DemoLeads) {
   const { ingestLeads } = await import('../sources/ingest-leads.ts');
+  // The scrape has its own date, like the call has. Dating it "today" would put today's date into
+  // the facts, then into the memory-update prompt, and the recorded answers would stop matching
+  // the day after they were recorded.
   await ingestLeads(
-    { ...deps, leadSource: fakeLeadSource({ costUsd: leads.costUsd, items: leads.items, providerRunId: 'synthetic-demo-run' }) },
+    { ...deps, clock: fixedClock(leads.scrapedAt), leadSource: fakeLeadSource({ costUsd: leads.costUsd, items: leads.items, providerRunId: 'synthetic-demo-run' }) },
     { actor: leads.actor, input: leads.input },
   );
 }

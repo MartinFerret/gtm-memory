@@ -19,8 +19,9 @@ interface HubSpotObject {
  * crm.objects.companies.read/write, crm.objects.deals.read/write, crm.objects.notes.read/write,
  * crm.schemas.companies.write, crm.schemas.deals.write.
  *
- * Status on 2026-11-28: the read paths were exercised against a live account. The write
- * paths have not been run yet: they wait for a developer test account.
+ * Status on 2026-11-30: the read paths were exercised against a live account. The write
+ * paths have never run against HubSpot. Only the real environment builds this adapter
+ * (ADR 0019); the first write is roadmap step 2.
  */
 export function hubspotCrm(token: string): Crm & { getAccountType(): Promise<CrmAccountType> } {
   async function call<T>(method: string, path: string, body?: unknown): Promise<{ status: number; data: T }> {

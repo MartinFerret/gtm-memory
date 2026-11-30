@@ -7,7 +7,6 @@ const schema = z.object({
   /** OTLP/HTTP endpoint for traces, e.g. Phoenix at http://localhost:6006/v1/traces. Unset: no export. */
   OTLP_TRACES_URL: z.string().url().optional(),
   HUBSPOT_TOKEN: z.string().min(1).optional(),
-  HUBSPOT_ACCOUNT_ID_DEMO: z.string().min(1).optional(),
   HUBSPOT_ACCOUNT_ID_REAL: z.string().min(1).optional(),
   /** Directory of the built UI. Unset: API only. */
   WEB_DIST: z.string().min(1).optional(),
@@ -28,8 +27,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     databaseUrl: e.DATABASE_URL,
     port: e.PORT,
     otlpTracesUrl: e.OTLP_TRACES_URL,
+    // Only the real environment uses these: the demo never talks to HubSpot (ADR 0019).
     hubspotToken: e.HUBSPOT_TOKEN,
-    pinnedHubspotAccountId: e.GTM_ENV === 'demo' ? e.HUBSPOT_ACCOUNT_ID_DEMO : e.HUBSPOT_ACCOUNT_ID_REAL,
+    pinnedHubspotAccountId: e.HUBSPOT_ACCOUNT_ID_REAL,
     webDist: e.WEB_DIST,
   };
 }

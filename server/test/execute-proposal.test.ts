@@ -2,7 +2,8 @@ import { trace } from '@opentelemetry/api';
 import { TracerProvider } from '@opentelemetry/sdk-trace';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { createProposal } from '../src/decision/qualify-lead.ts';
-import { decideProposal, executeProposal, ProposalStateError } from '../src/execution/execute-proposal.ts';
+import { EnvironmentMismatchError } from '../src/environment.ts';
+import { decideProposal, executeProposal, ProposalChangedError, ProposalStateError } from '../src/execution/execute-proposal.ts';
 import { fixedClock } from '../src/ports/clock.ts';
 import { fakeCrm } from '../src/ports/crm.ts';
 import { createTestDb, type TestDb } from './helpers/test-db.ts';
@@ -35,7 +36,7 @@ beforeEach(async () => {
   ).rows[0].id;
 });
 
-const deps = () => ({ db: db.pool, crm, clock });
+const deps = (environment: 'demo' | 'real' = 'demo') => ({ db: db.pool, crm, clock, environment });
 const companyFields = { name: 'Boulangerie synthétique', domain: null, phone: '+33199001234', city: 'Testville' };
 
 async function propose(actionType: 'create_company' | 'create_deal', payload: Record<string, unknown>) {
@@ -71,6 +72,38 @@ describe('nothing reaches the CRM without approval', () => {
     const id = await propose('create_company', companyFields);
     await decideProposal(deps(), { proposalId: id, decision: 'approve' });
     await expect(decideProposal(deps(), { proposalId: id, decision: 'reject', reason: 'x' })).rejects.toThrow(ProposalStateError);
+  });
+});
+
+describe('nothing synthetic is written to the real CRM', () => {
+  test('in the real environment a synthetic account cannot be approved: the proposal stays pending and the CRM receives no call', async () => {
+    const id = await propose('create_company', companyFields);
+    await expect(decideProposal(deps('real'), { proposalId: id, decision: 'approve' })).rejects.toThrow(EnvironmentMismatchError);
+    expect(await statusOf(id)).toBe('pending');
+    expect(crm.writeCount()).toBe(0);
+  });
+
+  test('a synthetic proposal that was approved some other way is still refused at execution, and stays approved', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('demo'), { proposalId: id, decision: 'approve' });
+    await expect(executeProposal(deps('real'), { proposalId: id })).rejects.toThrow(/synthetic account/);
+    expect(await statusOf(id)).toBe('approved');
+    expect(crm.writeCount()).toBe(0);
+    expect(await db.pool.query('select 1 from action_execution')).toMatchObject({ rowCount: 0 });
+  });
+
+  test('it can still be rejected, with a reason', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('real'), { proposalId: id, decision: 'reject', reason: 'Synthetic row in the real database.' });
+    expect(await statusOf(id)).toBe('rejected');
+  });
+
+  test('a real account goes through in the real environment', async () => {
+    await db.pool.query('update account set synthetic = false where id = $1', [accountId]);
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('real'), { proposalId: id, decision: 'approve' });
+    expect(await executeProposal(deps('real'), { proposalId: id })).toMatchObject({ status: 'verified' });
+    expect(crm.companies.size).toBe(1);
   });
 });
 
@@ -127,6 +160,69 @@ describe('an approved proposal is written, then read back', () => {
       { attempt: 1, write_status: 'error' },
       { attempt: 2, write_status: 'written' },
     ]);
+  });
+
+  test('a write that went through but whose answer was lost is retried without creating a second company', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps(), { proposalId: id, decision: 'approve' });
+    crm.faults.loseNextAnswer = true;
+
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('failed');
+    // The first attempt half-succeeded: the CRM holds the company, we do not know it.
+    expect(crm.companies.size).toBe(1);
+
+    const retried = await executeProposal(deps(), { proposalId: id });
+    expect(retried.status).toBe('verified');
+    expect(crm.companies.size).toBe(1);
+    expect(retried.crmObjectId).toBe([...crm.companies.values()][0]!.id);
+  });
+
+  test('a deal written without its note is completed by the retry: one deal, one note', async () => {
+    await crm.createCompany(accountId, companyFields);
+    const id = await propose('create_deal', { name: 'Boulangerie synthétique', amount: 1500 });
+    await decideProposal(deps(), { proposalId: id, decision: 'approve' });
+    crm.faults.loseNextAnswer = true;
+
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('failed');
+    expect(crm.deals.size).toBe(1);
+    expect(crm.notes.size).toBe(0);
+
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('verified');
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('verified');
+    expect(crm.deals.size).toBe(1);
+    expect(crm.notes.size).toBe(1);
+  });
+
+  test('when memory moved since the approval, the retry is refused and the proposal waits for approval again', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps(), { proposalId: id, decision: 'approve', editedPayload: { ...companyFields, city: 'Autreville' } });
+    crm.faults.failNextWrite = true;
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('failed');
+    const writesBefore = crm.writeCount();
+
+    // The cited fact stops being true.
+    await db.pool.query('update fact set superseded_at = now() where id = $1', [factId]);
+
+    await expect(executeProposal(deps(), { proposalId: id })).rejects.toThrow(ProposalChangedError);
+    await expect(executeProposal(deps(), { proposalId: id })).rejects.toThrow(/Only a proposal approved by the operator/);
+    expect(crm.writeCount()).toBe(writesBefore);
+    expect(crm.companies.size).toBe(0);
+    expect((await db.pool.query('select status, decided_by, decided_at, edited_payload from proposal where id = $1', [id])).rows[0]).toEqual({
+      status: 'pending', decided_by: null, decided_at: null, edited_payload: null,
+    });
+    expect(await events()).toContain('proposal_returned_to_pending');
+
+    // The operator looks again and approves: the write goes through.
+    await decideProposal(deps(), { proposalId: id, decision: 'approve' });
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('verified');
+  });
+
+  test('a retry goes through when the cited facts still hold', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps(), { proposalId: id, decision: 'approve' });
+    crm.faults.failNextWrite = true;
+    await executeProposal(deps(), { proposalId: id });
+    expect((await executeProposal(deps(), { proposalId: id })).status).toBe('verified');
   });
 
   test('when the CRM does not hold what was approved, the proposal fails: it is never marked verified', async () => {

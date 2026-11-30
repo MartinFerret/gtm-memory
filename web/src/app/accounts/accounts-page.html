@@ -1,0 +1,101 @@
+@switch (state()) {
+  @case ('loading') {
+    <div aria-busy="true">
+      <p class="visually-hidden" role="status">Loading accounts…</p>
+      @for (s of skeletons; track s) {
+        <div class="skeleton row-placeholder"></div>
+      }
+    </div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <h2>The accounts could not be loaded</h2>
+      <p>Check that the server is running, then try again.</p>
+      <button type="button" class="btn" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (accounts().length === 0) {
+      <div class="state">
+        <h2>No account yet</h2>
+        <p>Accounts appear here once leads have been imported.</p>
+      </div>
+    } @else {
+      <div class="tools">
+        <label class="search">
+          <span class="visually-hidden">Search accounts by name</span>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.25" stroke="currentColor" stroke-width="1.5" /><path d="m9.5 9.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+          <input type="search" placeholder="Search by name" [value]="search()" (input)="search.set($any($event.target).value)" />
+        </label>
+        <fieldset class="arms">
+          <legend class="visually-hidden">Show accounts of</legend>
+          @for (option of arms; track option.value) {
+            <label>
+              <input type="radio" name="arm" [value]="option.value" [checked]="arm() === option.value" (change)="arm.set(option.value)" />
+              <span>{{ option.label }}</span>
+            </label>
+          }
+        </fieldset>
+        <p class="tally" role="status">{{ shown().length }} of {{ accounts().length }} accounts</p>
+      </div>
+
+      @if (shown().length === 0) {
+        <div class="state">
+          <h2>No account matches</h2>
+          <p>Nothing fits this search and this filter.</p>
+          <button type="button" class="btn" (click)="reset()">Show all accounts</button>
+        </div>
+      } @else {
+        <div class="scroller">
+          <table>
+            <caption class="visually-hidden">Accounts, latest activity first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Account</th>
+                <th scope="col">Arm</th>
+                <th scope="col" class="number">Facts</th>
+                <th scope="col">Last source</th>
+                <th scope="col" class="number">Pending proposals</th>
+                <th scope="col" aria-sort="descending">Last activity</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of shown(); track a.id) {
+                <tr>
+                  <th scope="row">
+                    <span class="who">
+                      <a [routerLink]="['/accounts', a.id]">{{ name(a) }}</a>
+                      @if (a.synthetic) {
+                        <span class="badge synthetic">synthetic</span>
+                      }
+                    </span>
+                  </th>
+                  @if (a.arm === 'holdout') {
+                    <td><span class="badge holdout">Holdout</span></td>
+                    <td colspan="3" class="hidden">Memory hidden</td>
+                  } @else {
+                    <td><span class="badge">Treated</span></td>
+                    <td class="number">{{ a.factCount }}</td>
+                    <td>
+                      @if (a.lastSource; as last) {
+                        {{ source(last.kind) }}, <time [attr.datetime]="last.date">{{ last.date | date: 'd MMM y' }}</time>
+                      }
+                    </td>
+                    <td class="number">
+                      @if (a.pendingProposals) {
+                        <span class="pending">{{ a.pendingProposals }}</span>
+                      } @else {
+                        <span class="none">0</span>
+                      }
+                    </td>
+                  }
+                  <td><time [attr.datetime]="a.lastActivity">{{ ago(a) }}</time></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+}

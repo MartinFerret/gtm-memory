@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { assignArm, identityKeys } from '../src/memory/identity.ts';
 import { fixedClock } from '../src/ports/clock.ts';
 import { fakeLeadSource } from '../src/ports/lead-source.ts';
 import { scriptedModel } from '../src/ports/model.ts';
@@ -89,11 +90,15 @@ describe('identity keys', () => {
     expect(await keysOf('ChIJ-synthetic-0001')).toEqual(['phone:+33199001234', 'place_id:ChIJ-synthetic-0001']);
   });
 
-  test('a Facebook page or a gmail.com address is never a domain key', async () => {
+  test('a page on a shared host or a shared mailbox address is never a domain key', async () => {
     await ingest([
-      place(1, { website: 'https://www.facebook.com/commerce.synthetique', emails: ['commerce.synthetique@gmail.com'] }),
+      place(1, { website: 'https://www.social.example/commerce.synthetique', emails: ['commerce.synthetique@webmail.example'] }),
     ]);
     expect(await keysOf('ChIJ-synthetic-0001')).toEqual(['place_id:ChIJ-synthetic-0001']);
+  });
+
+  test('the real shared hosts are covered too: Facebook and gmail.com, named as bare domains so no page or address is invented', () => {
+    expect(identityKeys({ placeId: 'p', website: 'https://www.facebook.com', emails: ['gmail.com'] })).toEqual([{ kind: 'place_id', value: 'p' }]);
   });
 
   test("the domain of a business's own email address is a key", async () => {
@@ -150,12 +155,22 @@ describe('arms', () => {
     expect((await db.pool.query('select id, arm from account order by id')).rows).toEqual(before);
   });
 
-  test('about one account in five lands in the holdout', async () => {
-    await ingest(Array.from({ length: 2000 }, (_, i) => place(i)));
-    const holdout = Number(
-      (await db.pool.query(`select count(*) from account where arm = 'holdout'`)).rows[0].count,
-    );
-    expect(holdout / 2000).toBeGreaterThan(0.17);
-    expect(holdout / 2000).toBeLessThan(0.23);
+  // The share is a property of the assignment itself: measured on the function, over many keys,
+  // without writing 2,000 accounts (that took 17 s and timed out on a slow CI machine).
+  test('about one account in five lands in the holdout', () => {
+    const arms = Array.from({ length: 2000 }, (_, i) => assignArm({ kind: 'place_id', value: place(i).placeId }));
+    const share = arms.filter((arm) => arm === 'holdout').length / arms.length;
+    expect(share).toBeGreaterThan(0.17);
+    expect(share).toBeLessThan(0.23);
+  });
+
+  test('an ingested account gets the arm its first key gives, and both arms occur', async () => {
+    await ingest(Array.from({ length: 60 }, (_, i) => place(i)));
+    const stored = (
+      await db.pool.query(`select k.value, a.arm from account a join account_key k on k.account_id = a.id where k.kind = 'place_id'`)
+    ).rows as { value: string; arm: string }[];
+    expect(stored).toHaveLength(60);
+    for (const { value, arm } of stored) expect(arm).toBe(assignArm({ kind: 'place_id', value }));
+    expect(new Set(stored.map((r) => r.arm))).toEqual(new Set(['treatment', 'holdout']));
   });
 });

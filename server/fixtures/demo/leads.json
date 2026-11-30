@@ -1,6 +1,7 @@
 {
   "synthetic": true,
   "note": "Invented businesses in the shape of a Google Maps scraper dataset. No real company, person, phone number or domain.",
+  "scrapedAt": "2026-11-28T18:00:00Z",
   "actor": "compass/crawler-google-places",
   "input": {
     "searchStringsArray": [
@@ -77,7 +78,7 @@
       "city": "Testville",
       "countryCode": "FR",
       "phone": "01 99 00 12 41",
-      "website": "https://www.facebook.com/boulangerie.eglise.synthetique"
+      "website": "https://www.social.example/boulangerie.eglise.synthetique"
     }
   ]
 }

@@ -14,7 +14,7 @@ Everything in the recording is synthetic.
 docker compose --profile app up --build
 ```
 
-Open http://localhost:8787. Proposals are waiting for your decision. No key and no account are needed: the model's answers are replayed from a recording and approved actions go to a simulated CRM. Traces are at http://localhost:6006.
+Open http://localhost:8787. Proposals are waiting for your decision. No key and no account are needed: the model's answers are replayed from a recording and approved actions go to a simulated CRM. The demo never talks to a real CRM, even if a token is set. Traces are at http://localhost:6006.
 
 ## The loop
 
@@ -45,6 +45,31 @@ This repository does not claim that anything works. It shows how you would know.
 
 Model quality is measured the same way: [docs/metrics.md](docs/metrics.md) holds only numbers from recorded runs, including the unflattering ones.
 
+## Eval figures
+
+Synthetic French cases, `openai/gpt-oss-20b`. The Evals screen of the app shows them with their run files; [docs/metrics.md](docs/metrics.md) has the detail.
+
+| | Replayed in CI | Recorded live, 2026-11-28 | Threshold |
+|---|---|---|---|
+| Extraction, weighted precision (10 cases) | 0.8587 | 0.8261 | 0.85 |
+| Extraction, weighted recall (10 cases) | 0.8316 | 0.8000 | 0.83 |
+| Memory, explicit update step (14 cases) | 13 of 14 | 13 of 14 | the 8 cases without a model must pass |
+| Memory, add-only, not shipped (14 cases) | 9 of 14 | 9 of 14 | none |
+| Actions | no run yet | no run yet | none |
+
+How to read these numbers:
+
+- The thresholds were set after the first replay, not before. They are a regression gate, not a target ([ADR 0022](docs/decisions/0022-eval-thresholds.md)).
+- The live run of 2026-11-28 is under both thresholds.
+- The gap between the two columns comes from a single next step, worth 3 points, fixed in our date code and not by the model.
+- Both margins are one fact wide: one more wrong fact puts precision under 0.85, one more missed fact puts recall under 0.83.
+- CI only imposes the 8 memory cases that involve no model.
+
+Two known errors are open and not fixed in this version. Both show in the demo, on Boulangerie Durand:
+
+- A budget ceiling ("Pas plus de 1500 euros") is read a second time as a status.
+- A later next step ("Envoyez-moi le devis vendredi") does not replace the one before it: the account shows two current next steps.
+
 ## Read the reasoning
 
 - [Decisions](docs/decisions/README.md): one record per choice, with the alternatives and how we would know we were wrong.
@@ -56,7 +81,7 @@ Model quality is measured the same way: [docs/metrics.md](docs/metrics.md) holds
 
 ## What v0.1 does not do
 
-It reads one kind of source (a call note) besides lead records, makes one kind of proposal (a company and a deal), and has no search over memory yet. The HubSpot adapter exists; its write paths have not been run against a HubSpot test account yet, so the demo uses a simulated CRM. Email, transcription, documents, the open-question agent and the MCP server are on the [roadmap](docs/roadmap.md). Real prospect data is never in this repository.
+It reads one kind of source (a call note) besides lead records, makes one kind of proposal (a company and a deal), and has no search over memory yet. It writes to a simulated CRM only: the HubSpot adapter exists and its read paths were exercised, but its write paths have never run against HubSpot. Writing to a real HubSpot account is step 2 of the [roadmap](docs/roadmap.md), behind the safeguards listed there, and nothing synthetic is ever written to it ([ADR 0019](docs/decisions/0019-separating-demo-and-real.md)). Email, transcription, documents, the open-question agent and the MCP server are on the [roadmap](docs/roadmap.md). Real prospect data is never in this repository.
 
 ## Develop
 
@@ -68,6 +93,7 @@ pnpm test                               # server tests, against a real Postgres
 pnpm --filter web exec ng test --watch=false
 pnpm --filter server eval:extraction    # replays recorded model answers, free
 pnpm --filter server eval:memory:all
+pnpm evals:snapshot                     # replays both, then writes the file the Evals screen reads
 ```
 
 Traces are viewed with Arize Phoenix, which is under the Elastic License 2.0, not an OSI-approved open-source licence. Everything else here is MIT.

@@ -14,6 +14,18 @@ Only numbers produced by a recorded run appear here, each with its run ID. Nothi
 
 Opens are a debugging signal and are never reported as a result.
 
+The Evals screen of the app shows the same figures from a file made at build time by replaying the recordings (ADR 0022).
+
+## How to read these numbers
+
+- **The thresholds were set after the first replay, not before.** 0.85 precision and 0.83 recall were written on 2026-11-28, just under the replayed score they gate. They are a regression gate, not a target (ADR 0022).
+- **The live run of 2026-11-28 is under both thresholds**: 0.8261 precision and 0.8000 recall, against 0.8587 and 0.8316 for its replay.
+- **The gap comes from a single next step, worth 3 points**, fixed in our date code and not by the model: the answers are the same, our code reads one of them correctly now.
+- **Both margins are one fact wide.** One more wrong fact puts precision at 0.8495 at best, under 0.85. One more missed fact puts recall at 0.8211 at best, under 0.83.
+- **CI only imposes the 8 memory cases that involve no model.** The 6 that need a model's judgement are reported, not gated.
+
+A threshold is never lowered to make CI pass, and is set before any new set of cases is scored.
+
 ## Results
 
 All runs: `openai/gpt-oss-20b` on Groq, reasoning effort low, synthetic French cases. Result files are in `server/evals/results/`, named by run ID.
@@ -46,6 +58,14 @@ What it says:
 - **These 10 cases were read while changing the instructions.** They are a development set and overstate what to expect on new conversations. The 30 cases still to write will be reported separately.
 - 10 cases is too few for the per-type figures to be stable: one fact moves a type by 10 to 25 points.
 
+### Known extraction errors (kept out of the scored cases)
+
+Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by a ticket. They are not counted in the precision and recall above.
+
+| Case | Error | Seen with | State | Ticket |
+|---|---|---|---|---|
+| `k01-budget-pris-pour-statut` | "Pas plus de 1500 euros" returned as a budget, then again as a status (stage `curious`, confidence 0.8) | `openai/gpt-oss-20b`, prompt `extract-facts/2`, recorded answer of the demo call | open | `.scratch/loop-v1/issues/09-budget-read-as-status.md` |
+
 ### Memory: explicit update step against add-only (14 cases)
 
 Run `memory-all-record-20261128T181802Z`.
@@ -57,6 +77,12 @@ Run `memory-all-record-20261128T181802Z`.
 | Total | 13 of 14 | 9 of 14 |
 
 Details and the decision are in ADR 0004. The explicit step's one failure is a false conflict (J5). Two of add-only's five failures are by construction: it has no way to surface a conflict.
+
+### Known memory errors (kept out of the scored cases)
+
+| Case | Error | Seen with | State | Ticket |
+|---|---|---|---|---|
+| `K1-next-step-replaced-by-a-later-one` | "Envoyez-moi le devis vendredi" (17 November) judged to complete "Je vous rappelle mardi prochain avec une proposition" (3 November, due 10 November) instead of replacing it: two current next steps | `openai/gpt-oss-20b`, recorded answer of the second demo call | open | `.scratch/loop-v1/issues/10-next-step-not-replaced.md` |
 
 ### Actions
 

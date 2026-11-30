@@ -1,0 +1,64 @@
+{
+  "functionId": "extract-facts",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1098,
+    "outputTokens": 328
+  },
+  "object": {
+    "facts": [
+      {
+        "type": "budget",
+        "segment": 1,
+        "quote": "2000 euros",
+        "statement": "2000 euros",
+        "attribute": null,
+        "person_name": null,
+        "amount": 2000,
+        "currency": "EUR",
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "decision_maker",
+        "segment": 3,
+        "quote": "Gérard",
+        "statement": "Gérard",
+        "attribute": null,
+        "person_name": "Gérard",
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "buying_reason",
+        "segment": 1,
+        "quote": "le site affiche nos horaires et la carte",
+        "statement": "le site affiche nos horaires et la carte",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": null,
+        "stage": null,
+        "confidence": 1
+      },
+      {
+        "type": "next_step",
+        "segment": 3,
+        "quote": "Envoyez-moi le devis vendredi",
+        "statement": "Envoyez-moi le devis vendredi",
+        "attribute": null,
+        "person_name": null,
+        "amount": null,
+        "currency": null,
+        "date_text": "vendredi",
+        "stage": null,
+        "confidence": 1
+      }
+    ]
+  }
+}
