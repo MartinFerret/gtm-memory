@@ -41,6 +41,8 @@ jobs:
         run: pnpm --filter server eval:extraction
       - name: Memory eval, all cases, replayed
         run: pnpm --filter server eval:memory:all
+      - name: Evals snapshot, the file the Evals screen reads, from the two replays above
+        run: pnpm --filter server evals:snapshot
       - run: pnpm --filter web exec ng test --watch=false
       - name: Colour contrast of the design tokens, WCAG AA, light and dark
         run: node --test web/scripts/contrast.test.mjs

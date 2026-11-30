@@ -27,6 +27,7 @@ Status on 2026-11-28: directions accepted by the operator. An ADR file is writte
 | 0019 | Separating demo and real | Two databases; the demo's CRM is always simulated, only the real environment talks to HubSpot (one pinned standard account); nothing synthetic is written to the real CRM | [HubSpot account types](https://developers.hubspot.com/docs/getting-started/account-types) | Any synthetic row is found in the real database or CRM, or the first real writes differ from the simulated CRM |
 | 0020 | Autonomy per action type | Approval required by default; the system reports eligibility, the operator switches | none | An automatic action type produces a failed verification or an operator revert |
 | 0021 | Keeping fakes honest | Contract tests run the same assertions against each fake and the real service, on demand and weekly | none | A bug reaches real use that the fake could not reproduce |
+| 0022 | Eval thresholds, and the source of the Evals screen | Current thresholds kept as a regression gate and marked as set after the fact; never lowered to pass; set before any new set of cases is scored; the screen reads one static file made at build time | none | A threshold is lowered in a commit that makes CI green, or a new set gets its threshold after its first run |
 
 ## Related documents
 

@@ -1,0 +1,6 @@
+{
+  "comment": "Why the replay of a live run does not score like the live run itself. Written by hand for one run; the Evals snapshot only uses it for that run.",
+  "liveRun": "extraction-record-20261128T181659Z",
+  "cause": "After the live run, our date code was fixed: a bare weekday about something still to happen is never the day of the call. The model's answers are the same; our code reads one of them correctly now.",
+  "postmortem": "docs/postmortems/2026-11-28-first-live-extraction-run.md"
+}

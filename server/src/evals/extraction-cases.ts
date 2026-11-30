@@ -60,6 +60,8 @@ const knownErrorFile = z.object({
   ...note,
   /** open: the model still makes the error. fixed: it no longer does, and must not start again. */
   status: z.enum(['open', 'fixed']),
+  /** One line, as shown on the Evals screen. */
+  title: z.string(),
   /** The ticket that tracks it. */
   issue: z.string(),
   found: z.string(),
@@ -72,6 +74,7 @@ const knownErrorFile = z.object({
 export interface KnownExtractionError {
   id: string;
   status: 'open' | 'fixed';
+  title: string;
   issue: string;
   kind: 'call_transcript' | 'call_recap';
   placeId: string;
@@ -88,7 +91,7 @@ export async function loadKnownExtractionErrors(dir: URL = knownErrorsDir): Prom
   return Promise.all(
     files.map(async (file) => {
       const c = knownErrorFile.parse(JSON.parse(await readFile(new URL(file, dir), 'utf8')));
-      return { id: c.id, status: c.status, issue: c.issue, kind: c.kind, placeId: c.placeId, raw: rawNote(c), turns: c.turns, unexpected: c.unexpected as KnownExtractionError['unexpected'] };
+      return { id: c.id, status: c.status, title: c.title, issue: c.issue, kind: c.kind, placeId: c.placeId, raw: rawNote(c), turns: c.turns, unexpected: c.unexpected as KnownExtractionError['unexpected'] };
     }),
   );
 }

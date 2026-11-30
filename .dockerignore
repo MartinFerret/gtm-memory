@@ -1,9 +1,16 @@
 **/node_modules
 **/dist
 **/.angular
-.git
+# Only what tells the commit: the Evals snapshot says which commit it was built from.
+.git/*
+!.git/HEAD
+!.git/refs
+!.git/packed-refs
 .env
 .env.*
 data
 .claude
 .scratch
+# Made again inside the build, never taken from the machine.
+web/public/evals-snapshot.json
+server/evals/.last

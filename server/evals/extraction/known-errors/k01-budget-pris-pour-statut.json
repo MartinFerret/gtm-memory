@@ -2,6 +2,7 @@
   "id": "k01-budget-pris-pour-statut",
   "synthetic": true,
   "status": "open",
+  "title": "A budget ceiling is read a second time as a status",
   "issue": ".scratch/loop-v1/issues/09-budget-read-as-status.md",
   "found": "2026-11-28, in the demo call, by reading the proposal it produced",
   "kind": "call_transcript",

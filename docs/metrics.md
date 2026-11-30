@@ -14,6 +14,18 @@ Only numbers produced by a recorded run appear here, each with its run ID. Nothi
 
 Opens are a debugging signal and are never reported as a result.
 
+The Evals screen of the app shows the same figures from a file made at build time by replaying the recordings (ADR 0022).
+
+## How to read these numbers
+
+- **The thresholds were set after the first replay, not before.** 0.85 precision and 0.83 recall were written on 2026-11-28, just under the replayed score they gate. They are a regression gate, not a target (ADR 0022).
+- **The live run of 2026-11-28 is under both thresholds**: 0.8261 precision and 0.8000 recall, against 0.8587 and 0.8316 for its replay.
+- **The gap comes from a single next step, worth 3 points**, fixed in our date code and not by the model: the answers are the same, our code reads one of them correctly now.
+- **Both margins are one fact wide.** One more wrong fact puts precision at 0.8495 at best, under 0.85. One more missed fact puts recall at 0.8211 at best, under 0.83.
+- **CI only imposes the 8 memory cases that involve no model.** The 6 that need a model's judgement are reported, not gated.
+
+A threshold is never lowered to make CI pass, and is set before any new set of cases is scored.
+
 ## Results
 
 All runs: `openai/gpt-oss-20b` on Groq, reasoning effort low, synthetic French cases. Result files are in `server/evals/results/`, named by run ID.
