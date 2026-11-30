@@ -1,23 +1,23 @@
 /**
- * The CRM contract against a HubSpot developer test account. Same assertions as the fake.
+ * The CRM contract against HubSpot. Same assertions as the fake.
  *
- *   pnpm test:contract
+ * SWITCHED OFF since 2026-11-30 (ADRs 0019 and 0021). This suite creates synthetic companies,
+ * deals and notes. The only HubSpot account is the operator's standard one, and nothing
+ * synthetic is ever written to it. The guard below refuses the demo environment before any
+ * request is sent, so `pnpm test:contract` fails on purpose, whatever the token.
  *
- * Creates a few synthetic companies, deals and notes under random account IDs. It refuses to
- * run against anything but a developer test account.
+ * Kept, not deleted: roadmap step 2 decides how HubSpot is held to the contract again.
  */
 import { beforeAll } from 'vitest';
 import { hubspotCrm } from '../../src/adapters/hubspot-crm.ts';
 import { assertCrmMatchesEnvironment } from '../../src/environment.ts';
 import { crmContract } from '../helpers/crm-contract.ts';
 
-const token = process.env.HUBSPOT_TOKEN;
-if (!token) throw new Error('The HubSpot contract needs HUBSPOT_TOKEN and HUBSPOT_ACCOUNT_ID_DEMO in .env.');
-const crm = hubspotCrm(token);
+const crm = hubspotCrm(process.env.HUBSPOT_TOKEN ?? 'no-token');
 
 beforeAll(async () => {
-  // Same guard as the server: synthetic data only ever goes to a developer test account.
-  await assertCrmMatchesEnvironment({ environment: 'demo', pinnedAccountId: process.env.HUBSPOT_ACCOUNT_ID_DEMO }, crm);
+  // Synthetic data never goes to a CRM account: this throws without calling HubSpot.
+  await assertCrmMatchesEnvironment({ environment: 'demo', pinnedAccountId: undefined }, crm);
 });
 
-crmContract('HubSpot developer test account', () => crm);
+crmContract('HubSpot', () => crm);

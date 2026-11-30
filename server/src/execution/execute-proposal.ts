@@ -1,6 +1,7 @@
 import { createDoneGate } from '@mferret/done-gate';
 import { isSpanContextValid } from '@opentelemetry/api';
 import type pg from 'pg';
+import { assertNotSyntheticInReal, type Environment } from '../environment.ts';
 import type { Clock } from '../ports/clock.ts';
 import type { CompanyFields, Crm, DealFields } from '../ports/crm.ts';
 import { tracer } from '../telemetry.ts';
@@ -19,6 +20,19 @@ export interface ExecutionDeps {
   db: pg.Pool;
   crm: Crm;
   clock: Clock;
+  environment: Environment;
+}
+
+/** Refuses, before anything is decided or written, a synthetic account in the real environment. */
+async function refuseSyntheticInReal(db: Pick<pg.Pool, 'query'>, environment: Environment, proposalId: string): Promise<void> {
+  if (environment !== 'real') return;
+  const account = (
+    await db.query<{ synthetic: boolean; name: string }>(
+      'select a.synthetic, a.display_name as name from proposal p join account a on a.id = p.account_id where p.id = $1',
+      [proposalId],
+    )
+  ).rows[0];
+  if (account) assertNotSyntheticInReal(environment, account);
 }
 
 export interface ExecutionResult {
@@ -43,12 +57,14 @@ interface ProposalRow {
  * system learns. A decision is final.
  */
 export async function decideProposal(
-  deps: { db: pg.Pool; clock: Clock },
+  deps: { db: pg.Pool; clock: Clock; environment: Environment },
   input: { proposalId: string; decision: 'approve' | 'reject'; reason?: string; editedPayload?: Record<string, unknown> },
 ): Promise<void> {
   if (input.decision === 'reject' && !input.reason?.trim()) {
     throw new Error('Rejecting a proposal needs a reason: say what was wrong with it.');
   }
+  // An approval is a promise to write: it is not taken for an account that may never be written.
+  if (input.decision === 'approve') await refuseSyntheticInReal(deps.db, deps.environment, input.proposalId);
   const now = deps.clock.now();
   const status = input.decision === 'approve' ? 'approved' : 'rejected';
   const updated = await deps.db.query(
@@ -86,6 +102,8 @@ export async function executeProposal(deps: ExecutionDeps, input: { proposalId: 
     const traceId = isSpanContextValid(span.spanContext()) ? span.spanContext().traceId : null;
     try {
       span.setAttribute('gtm.proposal.id', input.proposalId);
+      // Checked again here: this is the last step before the CRM, whatever led to it.
+      await refuseSyntheticInReal(deps.db, deps.environment, input.proposalId);
 
       // Claim the proposal. Only one execution can hold it.
       const claim = await deps.db.connect();

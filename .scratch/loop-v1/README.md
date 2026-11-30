@@ -11,11 +11,12 @@ Status: draft for review, 2026-11-28. Source: `docs/spec.md`.
 | 03 | A call note becomes facts with proof | 01 |
 | 04 | Facts enter bi-temporal memory through the update step | 02, 03 |
 | 05 | A qualified lead gets a proposal with preview and citations | 04 |
-| 06 | Approve in the UI, write to the HubSpot test account, verify | 05 |
+| 06 | Approve in the UI, write to the CRM, verify | 05 |
 | 07 | An outcome comes back into memory as evidence | 06 |
 | 08 | The loop in one command: demo, action evals, nightly run, README | 07 |
 | 09 | Bug: a budget ceiling is extracted a second time as a status | none |
 | 10 | Bug: a later next step does not replace the one before it | none |
+| 11 | Step 2: real mode on the operator's HubSpot account, behind its safeguards | v0.1 released |
 
 02 and 03 can run in parallel. Step 1 ends with a stop for review.
 
@@ -30,10 +31,14 @@ What the operator must provide, and when:
 
 See `docs/roadmap.md`.
 
-## Status on 2026-11-28
+## Status on 2026-11-30
 
-| # | Status | Waiting for |
+Decided by the operator on 2026-11-30: v0.1 stays on the simulated CRM, there is no HubSpot developer test account, and the demo never talks to HubSpot (ADR 0019). What was written above about a test account ("Before 06", "Before 08") no longer applies.
+
+| # | Status | Note |
 |---|---|---|
 | 01, 02, 03, 04, 05, 07 | Done | |
-| 06 | Done on the in-memory CRM, HubSpot adapter written, read paths exercised | A HubSpot developer test account: contract run, scope list confirmed, trace-ID property and change-source checks |
-| 08 | Demo, GIF, README, nightly and weekly workflows done | The same test account: action evals with pass^3 and one trace across the loop in Phoenix. Then the operator's review notes |
+| 06 | Done on the simulated CRM | What needed HubSpot moved to 11 |
+| 08 | Done on the simulated CRM | Action evals and the whole-loop trace are not done and not in v0.1 |
+| 09, 10 | Open | Not fixed for v0.1: published as known errors in `docs/metrics.md`, the README and the Evals screen |
+| 11 | Open, not started | Step 2. Nothing in it is executed before the operator says so |

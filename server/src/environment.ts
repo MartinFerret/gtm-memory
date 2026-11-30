@@ -2,7 +2,10 @@ import type pg from 'pg';
 
 export type Environment = 'demo' | 'real';
 
-/** Thrown when something from one environment is about to touch the other. Never caught: the process stops. */
+/**
+ * Thrown when something from one environment is about to touch the other. At start-up it is
+ * never caught: the process stops. On a request, the API answers 409 with its message.
+ */
 export class EnvironmentMismatchError extends Error {
   override name = 'EnvironmentMismatchError';
 }
@@ -37,34 +40,49 @@ export interface CrmIdentity {
 }
 
 /**
- * The CRM token must belong to the account pinned for this environment, and to the right
- * kind of account: synthetic data only ever goes to a developer test account, real data
- * only to a standard one. A pinned ID alone is not enough, since a human can pin the wrong one.
+ * Only the real environment talks to a CRM, and its token must belong to the account pinned
+ * for it, of the standard kind. A pinned ID alone is not enough, since a human can pin the
+ * wrong one. The demo is refused outright: synthetic data never goes to a CRM account, of
+ * any kind (ADR 0019).
  */
 export async function assertCrmMatchesEnvironment(
   expected: { environment: Environment; pinnedAccountId: string | undefined },
   crm: CrmIdentity,
 ): Promise<void> {
-  const variable = `HUBSPOT_ACCOUNT_ID_${expected.environment.toUpperCase()}`;
+  if (expected.environment === 'demo') {
+    throw new EnvironmentMismatchError(
+      'The demo environment never talks to HubSpot: it writes synthetic data, and its CRM is simulated. ' +
+        'Remove HUBSPOT_TOKEN from the demo configuration.',
+    );
+  }
   if (!expected.pinnedAccountId) {
     throw new EnvironmentMismatchError(
-      `A HubSpot token is set but ${variable} is not. Set it to the account ID this environment may write to.`,
+      'A HubSpot token is set but HUBSPOT_ACCOUNT_ID_REAL is not. Set it to the account ID the real environment may write to.',
     );
   }
   const actual = await crm.getAccountId();
   if (actual !== expected.pinnedAccountId) {
     throw new EnvironmentMismatchError(
-      `The HubSpot token belongs to account ${actual}, but ${variable} pins ${expected.pinnedAccountId}. ` +
-        `Refusing to start: the ${expected.environment} environment must never write to another account.`,
+      `The HubSpot token belongs to account ${actual}, but HUBSPOT_ACCOUNT_ID_REAL pins ${expected.pinnedAccountId}. ` +
+        'Refusing to start: the real environment must never write to another account.',
     );
   }
   const type = await crm.getAccountType?.();
-  const wanted: CrmAccountType = expected.environment === 'demo' ? 'developer_test' : 'standard';
-  if (type !== undefined && type !== wanted) {
+  if (type !== undefined && type !== 'standard') {
     throw new EnvironmentMismatchError(
-      expected.environment === 'demo'
-        ? `HubSpot account ${actual} is a ${type.replace('_', ' ')} account. The demo environment writes synthetic data and only accepts a developer test account. Create one under Development > Testing > Test accounts and use its token and ID.`
-        : `HubSpot account ${actual} is a ${type.replace('_', ' ')} account. The real environment only accepts a standard account.`,
+      `HubSpot account ${actual} is a ${type.replace('_', ' ')} account. The real environment only accepts a standard account.`,
+    );
+  }
+}
+
+/**
+ * A synthetic account is never written to the real CRM, whoever approved it. Second line of
+ * defence behind the separate databases: it holds even if a synthetic row ends up in the real one.
+ */
+export function assertNotSyntheticInReal(environment: Environment, account: { synthetic: boolean; name: string }): void {
+  if (environment === 'real' && account.synthetic) {
+    throw new EnvironmentMismatchError(
+      `"${account.name}" is a synthetic account. Nothing synthetic is written to the real CRM. Nothing was sent.`,
     );
   }
 }

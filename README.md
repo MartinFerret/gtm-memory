@@ -14,7 +14,7 @@ Everything in the recording is synthetic.
 docker compose --profile app up --build
 ```
 
-Open http://localhost:8787. Proposals are waiting for your decision. No key and no account are needed: the model's answers are replayed from a recording and approved actions go to a simulated CRM. Traces are at http://localhost:6006.
+Open http://localhost:8787. Proposals are waiting for your decision. No key and no account are needed: the model's answers are replayed from a recording and approved actions go to a simulated CRM. The demo never talks to a real CRM, even if a token is set. Traces are at http://localhost:6006.
 
 ## The loop
 
@@ -56,7 +56,7 @@ Model quality is measured the same way: [docs/metrics.md](docs/metrics.md) holds
 
 ## What v0.1 does not do
 
-It reads one kind of source (a call note) besides lead records, makes one kind of proposal (a company and a deal), and has no search over memory yet. The HubSpot adapter exists; its write paths have not been run against a HubSpot test account yet, so the demo uses a simulated CRM. Email, transcription, documents, the open-question agent and the MCP server are on the [roadmap](docs/roadmap.md). Real prospect data is never in this repository.
+It reads one kind of source (a call note) besides lead records, makes one kind of proposal (a company and a deal), and has no search over memory yet. It writes to a simulated CRM only: the HubSpot adapter exists and its read paths were exercised, but its write paths have never run against HubSpot. Writing to a real HubSpot account is step 2 of the [roadmap](docs/roadmap.md), behind the safeguards listed there, and nothing synthetic is ever written to it ([ADR 0019](docs/decisions/0019-separating-demo-and-real.md)). Email, transcription, documents, the open-question agent and the MCP server are on the [roadmap](docs/roadmap.md). Real prospect data is never in this repository.
 
 ## Develop
 

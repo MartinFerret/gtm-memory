@@ -2,6 +2,7 @@ import { trace } from '@opentelemetry/api';
 import { TracerProvider } from '@opentelemetry/sdk-trace';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { createProposal } from '../src/decision/qualify-lead.ts';
+import { EnvironmentMismatchError } from '../src/environment.ts';
 import { decideProposal, executeProposal, ProposalChangedError, ProposalStateError } from '../src/execution/execute-proposal.ts';
 import { fixedClock } from '../src/ports/clock.ts';
 import { fakeCrm } from '../src/ports/crm.ts';
@@ -35,7 +36,7 @@ beforeEach(async () => {
   ).rows[0].id;
 });
 
-const deps = () => ({ db: db.pool, crm, clock });
+const deps = (environment: 'demo' | 'real' = 'demo') => ({ db: db.pool, crm, clock, environment });
 const companyFields = { name: 'Boulangerie synthétique', domain: null, phone: '+33199001234', city: 'Testville' };
 
 async function propose(actionType: 'create_company' | 'create_deal', payload: Record<string, unknown>) {
@@ -71,6 +72,38 @@ describe('nothing reaches the CRM without approval', () => {
     const id = await propose('create_company', companyFields);
     await decideProposal(deps(), { proposalId: id, decision: 'approve' });
     await expect(decideProposal(deps(), { proposalId: id, decision: 'reject', reason: 'x' })).rejects.toThrow(ProposalStateError);
+  });
+});
+
+describe('nothing synthetic is written to the real CRM', () => {
+  test('in the real environment a synthetic account cannot be approved: the proposal stays pending and the CRM receives no call', async () => {
+    const id = await propose('create_company', companyFields);
+    await expect(decideProposal(deps('real'), { proposalId: id, decision: 'approve' })).rejects.toThrow(EnvironmentMismatchError);
+    expect(await statusOf(id)).toBe('pending');
+    expect(crm.writeCount()).toBe(0);
+  });
+
+  test('a synthetic proposal that was approved some other way is still refused at execution, and stays approved', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('demo'), { proposalId: id, decision: 'approve' });
+    await expect(executeProposal(deps('real'), { proposalId: id })).rejects.toThrow(/synthetic account/);
+    expect(await statusOf(id)).toBe('approved');
+    expect(crm.writeCount()).toBe(0);
+    expect(await db.pool.query('select 1 from action_execution')).toMatchObject({ rowCount: 0 });
+  });
+
+  test('it can still be rejected, with a reason', async () => {
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('real'), { proposalId: id, decision: 'reject', reason: 'Synthetic row in the real database.' });
+    expect(await statusOf(id)).toBe('rejected');
+  });
+
+  test('a real account goes through in the real environment', async () => {
+    await db.pool.query('update account set synthetic = false where id = $1', [accountId]);
+    const id = await propose('create_company', companyFields);
+    await decideProposal(deps('real'), { proposalId: id, decision: 'approve' });
+    expect(await executeProposal(deps('real'), { proposalId: id })).toMatchObject({ status: 'verified' });
+    expect(crm.companies.size).toBe(1);
   });
 });
 

@@ -2,7 +2,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import type pg from 'pg';
 import { z } from 'zod';
-import type { Environment } from './environment.ts';
+import { EnvironmentMismatchError, type Environment } from './environment.ts';
 import { getAccount, listAccounts } from './memory/account-view.ts';
 import { decideProposal, executeProposal, ProposalChangedError, ProposalStateError } from './execution/execute-proposal.ts';
 import { listProposals } from './execution/list-proposals.ts';
@@ -16,7 +16,7 @@ export interface AppDeps {
   db: pg.Pool;
   environment: Environment;
   crm: Crm;
-  /** "simulated" when no CRM token is set: writes go to an in-memory CRM. */
+  /** "simulated" in the demo, always: writes go to an in-memory CRM. */
   crmMode: 'hubspot' | 'simulated';
   clock: Clock;
   /** Directory of the built UI, served by this same process. */
@@ -35,6 +35,8 @@ export function createApp(deps: AppDeps) {
   app.onError((error, c) => {
     if (error instanceof ProposalChangedError) return c.json({ error: error.message, status: 'pending' }, 409);
     if (error instanceof ProposalStateError) return c.json({ error: error.message }, 409);
+    // A refusal the operator can read: for example a synthetic account in the real environment.
+    if (error instanceof EnvironmentMismatchError) return c.json({ error: error.message }, 409);
     console.error(error);
     return c.json({ error: 'Unexpected server error. See the server log.' }, 500);
   });

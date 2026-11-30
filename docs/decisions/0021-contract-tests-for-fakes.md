@@ -1,6 +1,6 @@
 # 0021: Fakes are kept honest by contract tests
 
-Status: accepted, 2026-11-28. The CRM contract runs against the fake; its run against HubSpot waits for a developer test account.
+Status: accepted, 2026-11-28. The CRM contract runs against the fake on every push. Its run against HubSpot is switched off since 2026-11-30: it creates synthetic records, and there is no developer test account to hold them (ADR 0019).
 
 ## Context
 
@@ -21,10 +21,11 @@ The model port's contract is the live eval run: same cases, real model. The lead
 ## Consequences
 
 - A behaviour is added to the fake only by adding it to the contract first.
-- The weekly run creates a few synthetic records in the test account under random IDs.
-- The run against HubSpot refuses any account that is not a developer test account.
+- The run against HubSpot would create a few synthetic records under random IDs. Nothing synthetic goes to the operator's standard account, so that run does not exist today: the weekly workflow is disabled and the contract file refuses to run.
+- Until step 2, the fake is a claim about HubSpot that nothing checks. Step 2 has to decide how to check it without synthetic records: for example the same assertions on the first real prospect, by hand.
 
 ## How we would know we were wrong
 
 - A bug reaches real use that the fake could not have reproduced.
 - The weekly run is red for weeks and nobody looks.
+- The first real write in step 2 fails on something the fake accepts.

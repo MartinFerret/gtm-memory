@@ -34,8 +34,8 @@
       @if (h.state === 'up') {
         @if (h.environment === 'demo') {
           @if (h.simulatedCrm) {
-            <span class="badge" title="No HubSpot token is set, so approved actions are written to a simulated CRM.">
-              Simulated CRM<span class="visually-hidden">: no HubSpot token is set, so approved actions are written to a simulated CRM.</span>
+            <span class="badge" title="The demo never talks to a real CRM: approved actions are written to a simulated one.">
+              Simulated CRM<span class="visually-hidden">: the demo never talks to a real CRM, so approved actions are written to a simulated one.</span>
             </span>
           }
           <span class="badge demo" title="Every company and person shown here is synthetic.">

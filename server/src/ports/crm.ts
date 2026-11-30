@@ -46,7 +46,7 @@ export class CrmError extends Error {
 }
 
 /**
- * In-memory CRM for tests and for the demo when no HubSpot token is set. Kept honest by the
+ * In-memory CRM for tests and for the demo, which never talks to HubSpot. Kept honest by the
  * contract suite, which runs the same assertions against it and against HubSpot.
  */
 export function fakeCrm(options: { accountId?: string } = {}) {
