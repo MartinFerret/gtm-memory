@@ -23,6 +23,12 @@ export interface MemoryCase {
   expectHistory?: [key: string, validTo: string | null][];
   /** Whether the operator must be told that sources disagree. */
   expectConflict?: boolean;
+  /**
+   * An error the shipped memory was seen to make, tracked by a ticket. Such a case is replayed
+   * apart from the scored ones, so the comparison in docs/metrics.md keeps the same 14 cases.
+   * open: the error is still there. fixed: it is gone and must not come back.
+   */
+  knownError?: { issue: string; status: 'open' | 'fixed'; found: string };
 }
 
 const budget = (date: string, amount: number, authority: Authority = 'model_extraction'): MemoryStep => ({
@@ -129,5 +135,15 @@ export const memoryCases: MemoryCase[] = [
       said('2026-11-03', 'decision_maker', 'Son associée Claire Morel doit aussi valider', { value: { name: 'Claire Morel', text: 'Son associée Claire Morel doit aussi valider' } }),
     ],
     expectCurrent: ['m. petit', 'claire morel'],
+  },
+  {
+    // The demo's second call, word for word. The model answered "complete": both next steps stayed current.
+    id: 'K1-next-step-replaced-by-a-later-one', kind: 'replacement', needsModel: true,
+    knownError: { issue: '.scratch/loop-v1/issues/10-next-step-not-replaced.md', status: 'open', found: '2026-11-30, recording the second demo call' },
+    steps: [
+      said('2026-11-03', 'next_step', 'Je vous rappelle mardi prochain avec une proposition', { value: { text: 'Je vous rappelle mardi prochain avec une proposition', dueDate: '2026-11-10', dueText: 'mardi prochain' } }),
+      said('2026-11-17', 'next_step', 'Envoyez-moi le devis vendredi', { value: { text: 'Envoyez-moi le devis vendredi', dueDate: '2026-11-20', dueText: 'vendredi' } }),
+    ],
+    expectCurrent: ['envoyez-moi le devis vendredi'],
   },
 ];

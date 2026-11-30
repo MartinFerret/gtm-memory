@@ -48,7 +48,7 @@ afterAll(() => db?.dispose());
 
 test(`memory variants (${scope}, ${scope === 'deterministic' ? 'no model' : mode})`, async () => {
   const clock = fixedClock('2026-11-20T09:00:00Z');
-  const cases = memoryCases.filter((c) => scope === 'all' || !c.needsModel);
+  const cases = memoryCases.filter((c) => !c.knownError && (scope === 'all' || !c.needsModel));
   const variants: MemoryVariant[] = [explicitUpdate({ model: model(), clock }), addOnly({ clock })];
 
   const results: Record<string, CaseResult[]> = {};
@@ -74,4 +74,22 @@ test(`memory variants (${scope}, ${scope === 'deterministic' ? 'no model' : mode
   // The memory we ship must hold on every deterministic case. The comparison itself is reported, not asserted.
   const shipped = results['explicit update step']!;
   expect(shipped.filter((r) => !r.passed && !memoryCases.find((c) => c.id === r.id)!.needsModel)).toEqual([]);
+});
+
+/**
+ * Errors the shipped memory was seen to make, each tracked by a ticket. An open error must
+ * still be there and a fixed one must stay away: either surprise fails, so the case and its
+ * ticket are updated by a person.
+ */
+test.runIf(scope === 'all')(`known memory errors (${mode})`, async () => {
+  const clock = fixedClock('2026-11-20T09:00:00Z');
+  const shipped = explicitUpdate({ model: model(), clock });
+  const rows = [];
+  for (const c of memoryCases.filter((k) => k.knownError)) {
+    const account = await db.pool.query<{ id: string }>(`insert into account (display_name, arm, synthetic) values ($1, 'treatment', true) returning id`, [`known / ${c.id}`]);
+    const result = grade(c, await shipped.run(db.pool, account.rows[0]!.id, c.steps));
+    rows.push({ case: c.id, declared: c.knownError!.status, observed: result.passed ? 'fixed' : 'open', issue: c.knownError!.issue, detail: result.failures.join(' | ') });
+  }
+  console.table(rows);
+  for (const row of rows) expect(row.observed, `${row.case}: declared ${row.declared}, observed ${row.observed}. Update the case and ${row.issue}.`).toBe(row.declared);
 });

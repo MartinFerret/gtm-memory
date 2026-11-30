@@ -146,3 +146,26 @@ test('a proposal carries the lowest confidence among its cited facts, and each f
     { type: 'status', confidence: expect.closeTo(0.6), value: { stage: 'curious' } },
   ]);
 });
+
+test('a retry after memory moved answers 409, says why, and the proposal is listed as pending again with the ended fact dated', async () => {
+  crm.faults.failNextWrite = true;
+  await post(`/api/proposals/${proposalId}/decision`, { decision: 'approve' });
+  const fact = (await db.pool.query(`select f.* from proposal_citation c join fact f on f.id = c.fact_id where c.proposal_id = $1`, [proposalId])).rows[0];
+  const copy = (
+    await db.pool.query(
+      `insert into fact (account_id, type, attribute, value, value_text, authority, confidence, source_id, segment_id, quote, speaker_label, valid_from, valid_to, recorded_at)
+       select account_id, type, attribute, value, value_text, authority, confidence, source_id, segment_id, quote, speaker_label, valid_from, '2026-11-17T12:00:00Z', now()
+       from fact where id = $1 returning id`,
+      [fact.id],
+    )
+  ).rows[0].id;
+  await db.pool.query('update fact set superseded_at = now(), superseded_by = $2 where id = $1', [fact.id, copy]);
+
+  const response = await post(`/api/proposals/${proposalId}/execute`, {});
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({ status: 'pending', error: expect.stringMatching(/Memory changed since this proposal was approved.*waiting for your approval again/) });
+  expect(crm.companies.size).toBe(0);
+
+  expect(await (await app.request('/api/proposals?status=failed')).json()).toEqual([]);
+  expect(await (await app.request('/api/proposals?status=pending')).json()).toMatchObject([{ id: proposalId, citations: [{ endedAt: '2026-11-17' }] }]);
+});

@@ -13,6 +13,9 @@ import { demoObserver } from '../ports/outcome-observer.ts';
 
 export const demoFixtures = new URL('../../fixtures/demo/', import.meta.url);
 
+/** The synthetic call notes, in the order they happened. */
+export const demoCalls = ['call-boulangerie-durand.txt', 'call-boulangerie-durand-2.txt'];
+
 export interface DemoDeps {
   db: pg.Pool;
   crm: Crm;
@@ -39,9 +42,12 @@ export async function seedDemo(deps: DemoDeps): Promise<{ accounts: number; fact
   const leads = JSON.parse(await readFile(new URL('leads.json', demoFixtures), 'utf8')) as DemoLeads;
   await ingestLeadsOnce(deps, leads);
 
-  const note = await readFile(new URL('call-boulangerie-durand.txt', demoFixtures), 'utf8');
-  const known = await deps.db.query(`select 1 from source where kind = 'call_transcript'`);
-  if (known.rowCount === 0) {
+  // Two calls with the same prospect, two weeks apart: the second one changes what the first one said.
+  for (const file of demoCalls) {
+    const note = await readFile(new URL(file, demoFixtures), 'utf8');
+    const date = /^date: (\S+)/m.exec(note)?.[1];
+    const known = await deps.db.query(`select 1 from source where kind = 'call_transcript' and occurred_at::date = $1::date`, [date]);
+    if (known.rowCount !== 0) continue;
     const extraction = await extractFacts(deps, { kind: 'call_transcript', raw: note });
     await updateMemory(deps, {
       accountId: extraction.accountId, sourceId: extraction.sourceId, sourceDate: extraction.sourceDate,

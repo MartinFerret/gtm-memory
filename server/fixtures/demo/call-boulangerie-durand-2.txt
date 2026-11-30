@@ -1,0 +1,9 @@
+date: 2026-11-17
+account: ChIJ-synthetic-demo-01
+speakers: Martin=us, Mme Durand=prospect
+---
+Martin: Bonjour Madame Durand, c'est Martin de l'agence. Vous avez pu en parler avec votre mari ?
+Mme Durand: Oui, il est d'accord sur le principe. On peut monter jusqu'à 2000 euros si le site affiche nos horaires et la carte.
+Martin: Très bien, je vous prépare un devis dans ce budget.
+Mme Durand: Envoyez-moi le devis vendredi, je le montrerai à Gérard ce week-end.
+Martin: Entendu, vendredi sans faute.

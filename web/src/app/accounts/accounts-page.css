@@ -1,0 +1,172 @@
+:host {
+  display: block;
+  max-width: 68rem;
+  padding: 1.25rem;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 2.375rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+}
+.search input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.arms {
+  display: flex;
+  margin: 0;
+  padding: 0.1875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+.arms input {
+  position: absolute;
+  opacity: 0;
+}
+.arms span {
+  display: block;
+  padding: 0.3125rem 0.75rem;
+  border-radius: 0.3125rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.arms input:checked + span {
+  background: var(--action-wash);
+  color: var(--ink);
+}
+.arms input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.tally {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scroller {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.6875rem 1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+thead th {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+tbody tr:hover {
+  background: var(--sunken);
+}
+tbody th {
+  font-weight: 600;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+tbody th a {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+tbody th a:hover {
+  color: var(--action);
+}
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td {
+  color: var(--ink-2);
+}
+.hidden {
+  color: var(--ink-3);
+  font-style: italic;
+}
+.pending {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: var(--action);
+  color: var(--action-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.none {
+  color: var(--ink-3);
+}
+.badge.holdout {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+}
+
+.state {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  max-width: 30rem;
+  padding: 2.5rem 0.25rem;
+}
+.state h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+.state p {
+  color: var(--ink-2);
+}
+.row-placeholder {
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+}

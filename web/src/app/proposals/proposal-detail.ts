@@ -26,6 +26,8 @@ export class ProposalDetail {
   readonly position = input<string>();
   /** Emitted once the server has recorded the decision. */
   readonly decided = output<DecisionResult>();
+  /** Emitted when the server sent the proposal back to pending instead of retrying it, with its reason. */
+  readonly returned = output<string>();
 
   // Anything typed or opened belongs to one proposal: moving to another starts clean.
   private readonly id = computed(() => this.proposal().id);
@@ -175,6 +177,10 @@ export class ProposalDetail {
       },
       error: (e: HttpErrorResponse) => {
         this.sending.set(false);
+        if (e.status === 409 && e.error?.status === 'pending') {
+          this.returned.emit(e.error.error);
+          return;
+        }
         this.error.set(e.error?.error ?? 'The server did not answer. Nothing was sent to the CRM. Try again.');
       },
     });

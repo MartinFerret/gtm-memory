@@ -10,6 +10,11 @@ export class ProposalStateError extends Error {
   override name = 'ProposalStateError';
 }
 
+/** The proposal was sent back to the operator instead of being retried. */
+export class ProposalChangedError extends ProposalStateError {
+  override name = 'ProposalChangedError';
+}
+
 export interface ExecutionDeps {
   db: pg.Pool;
   crm: Crm;
@@ -105,12 +110,40 @@ export async function executeProposal(deps: ExecutionDeps, input: { proposalId: 
             `This proposal is ${found.status}. Only a proposal approved by the operator can be executed.`,
           );
         }
+        if (found.status === 'failed') {
+          // A retry writes what was approved. If a cited fact has stopped being true since, the approval
+          // no longer covers what memory says: the proposal goes back to the operator instead.
+          const moved = (
+            await claim.query<{ value_text: string }>(
+              `select f.value_text from proposal_citation c join fact f on f.id = c.fact_id
+               where c.proposal_id = $1 and f.superseded_at is not null order by f.valid_from, f.id`,
+              [found.id],
+            )
+          ).rows;
+          if (moved.length > 0) {
+            const now = deps.clock.now();
+            await claim.query(
+              `update proposal set status = 'pending', decided_by = null, decided_at = null, decision_reason = null, edited_payload = null where id = $1`,
+              [found.id],
+            );
+            await audit(claim, {
+              at: now, actor: 'system', event: 'proposal_returned_to_pending', entityType: 'proposal', entityId: found.id,
+              detail: { reason: 'memory_changed_since_approval', facts: moved.map((f) => f.value_text) },
+            });
+            await claim.query('commit');
+            throw new ProposalChangedError(
+              `Memory changed since this proposal was approved: ${moved.map((f) => `"${f.value_text}"`).join(', ')} no longer holds. ` +
+                'Nothing was written. The proposal is waiting for your approval again.',
+            );
+          }
+        }
         attempt = Number((await claim.query('select count(*) from action_execution where proposal_id = $1', [found.id])).rows[0].count) + 1;
         await claim.query(`update proposal set status = 'executing' where id = $1`, [found.id]);
         await claim.query('commit');
         proposal = found;
       } catch (error) {
-        await claim.query('rollback').catch(() => {});
+        // Sending a proposal back to the operator is committed before it is reported.
+        if (!(error instanceof ProposalChangedError)) await claim.query('rollback').catch(() => {});
         throw error;
       } finally {
         claim.release();

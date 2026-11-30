@@ -3,7 +3,8 @@ import { Hono } from 'hono';
 import type pg from 'pg';
 import { z } from 'zod';
 import type { Environment } from './environment.ts';
-import { decideProposal, executeProposal, ProposalStateError } from './execution/execute-proposal.ts';
+import { getAccount, listAccounts } from './memory/account-view.ts';
+import { decideProposal, executeProposal, ProposalChangedError, ProposalStateError } from './execution/execute-proposal.ts';
 import { listProposals } from './execution/list-proposals.ts';
 import { simulateWeek } from './demo/seed.ts';
 import { getScoreboard, MIN_ACCOUNTS_PER_ARM } from './measurement/scoreboard.ts';
@@ -32,6 +33,7 @@ export function createApp(deps: AppDeps) {
   const app = new Hono();
 
   app.onError((error, c) => {
+    if (error instanceof ProposalChangedError) return c.json({ error: error.message, status: 'pending' }, 409);
     if (error instanceof ProposalStateError) return c.json({ error: error.message }, 409);
     console.error(error);
     return c.json({ error: 'Unexpected server error. See the server log.' }, 500);
@@ -70,6 +72,13 @@ export function createApp(deps: AppDeps) {
     await decideProposal(deps, { proposalId, ...body.data });
     if (body.data.decision === 'reject') return c.json({ status: 'rejected' });
     return c.json(await executeProposal(deps, { proposalId }));
+  });
+
+  app.get('/api/accounts', async (c) => c.json(await listAccounts(deps.db)));
+
+  app.get('/api/accounts/:id', async (c) => {
+    const account = await getAccount(deps.db, c.req.param('id'));
+    return account ? c.json(account) : c.json({ error: 'No such account.' }, 404);
   });
 
   app.get('/api/results', async (c) =>

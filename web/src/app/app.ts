@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { Heading } from './heading';
 import { ProposalsStore } from './proposals/proposals-store';
 import { ServerStatus } from './server-status';
 import { ThemeStore } from './theme';
@@ -27,11 +28,14 @@ export class App {
       map(() => {
         let leaf = this.route.snapshot;
         while (leaf.firstChild) leaf = leaf.firstChild;
-        return (leaf.data['heading'] as string | undefined) ?? null;
+        const title = leaf.data['heading'] as string | undefined;
+        return title ? { title, parent: (leaf.data['parent'] as string | undefined) ?? null } : null;
       }),
     ),
     { initialValue: null },
   );
+  /** The record the page shows, named by the page itself once it has loaded. */
+  protected readonly record = inject(Heading).record;
 
   protected readonly waiting = computed(() => this.proposals.proposals().length);
 

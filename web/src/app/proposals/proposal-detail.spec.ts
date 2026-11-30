@@ -249,6 +249,26 @@ describe('ProposalDetail', () => {
     });
   });
 
+  it('a cited fact that stopped being true since the proposal was made is struck, with the day it ended', async () => {
+    const stale = { ...proposal, citations: [{ ...proposal.citations[0]!, endedAt: '2026-11-17' }, proposal.citations[1]!] };
+    await render(stale);
+    const [first, second] = [...page.querySelectorAll('app-evidence-item')];
+    expect(first!.classList).toContain('ended');
+    expect(first!.querySelector('.ending')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('No longer true since 17 Nov 2026.');
+    expect(second!.classList).not.toContain('ended');
+  });
+
+  it('a retry refused because memory moved is handed back with its reason, not shown as an error', async () => {
+    await render({ ...proposal, status: 'failed', failure: 'The CRM did not answer in time.' });
+    const returned: string[] = [];
+    fixture.componentInstance.returned.subscribe((reason) => returned.push(reason));
+    await click('Try again');
+    http.expectOne('/api/proposals/p1/execute').flush({ status: 'pending', error: 'Memory changed since this proposal was approved.' }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+    expect(returned).toEqual(['Memory changed since this proposal was approved.']);
+    expect(decisions).toEqual([]);
+  });
+
   it('Enter does nothing when no confirmation is open', async () => {
     await render();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

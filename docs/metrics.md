@@ -66,6 +66,12 @@ Run `memory-all-record-20261128T181802Z`.
 
 Details and the decision are in ADR 0004. The explicit step's one failure is a false conflict (J5). Two of add-only's five failures are by construction: it has no way to surface a conflict.
 
+### Known memory errors (kept out of the scored cases)
+
+| Case | Error | Seen with | State | Ticket |
+|---|---|---|---|---|
+| `K1-next-step-replaced-by-a-later-one` | "Envoyez-moi le devis vendredi" (17 November) judged to complete "Je vous rappelle mardi prochain avec une proposition" (3 November, due 10 November) instead of replacing it: two current next steps | `openai/gpt-oss-20b`, recorded answer of the second demo call | open | `.scratch/loop-v1/issues/10-next-step-not-replaced.md` |
+
 ### Actions
 
 No run yet.

@@ -12,6 +12,7 @@
         <span class="count"><span class="visually-hidden">, </span>{{ n }}<span class="visually-hidden"> waiting</span></span>
       }
     </a>
+    <a routerLink="/accounts" routerLinkActive="current" ariaCurrentWhenActive="page">Accounts</a>
     <a routerLink="/results" routerLinkActive="current" ariaCurrentWhenActive="page">Results</a>
   </nav>
   <p class="promise">Nothing reaches the CRM before you approve it.</p>
@@ -19,8 +20,14 @@
 
 <div class="frame">
   <header class="top">
-    @if (heading(); as title) {
-      <h1>{{ title }}</h1>
+    @if (heading(); as h) {
+      <h1>
+        @if (h.parent && record()) {
+          <a [routerLink]="h.parent">{{ h.title }}</a> <span aria-hidden="true">/</span> {{ record() }}
+        } @else {
+          {{ h.title }}
+        }
+      </h1>
     }
     <div class="status">
       @let h = health();

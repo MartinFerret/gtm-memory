@@ -58,6 +58,11 @@ export class ApprovalsPage {
     this.store.reload();
   }
 
+  protected onReturned(proposal: Proposal, reason: string): void {
+    this.last.set(`${this.name(proposal)}: ${reason}`);
+    this.store.reload();
+  }
+
   /** J and K move through the queue; A, E and R answer the selected proposal. Never while typing. */
   protected onKey(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;

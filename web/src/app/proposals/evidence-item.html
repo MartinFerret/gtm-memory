@@ -12,25 +12,50 @@
   } @else {
     <p class="plain">{{ c.statement }}</p>
   }
+  @for (old of replaces(); track old.factId) {
+    <p class="note">
+      Replaces
+      <a [href]="'#fact-' + old.factId" (click)="$event.preventDefault(); jump.emit(old.factId)">{{ words(old) }}</a>
+      of {{ old.sourceDate | date: 'd MMM y' }}
+    </p>
+  }
+  @if (citedInPending(); as n) {
+    <p class="note cited">Cited in {{ n }} {{ n === 1 ? 'proposal' : 'proposals' }} waiting</p>
+  }
 </div>
 
 <div class="trail">
-  <button type="button" class="chip" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId" (click)="open.set(!open())">
-    @switch (c.sourceKind) {
-      @case ('lead_record') {
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 11s3.5-3.2 3.5-6a3.5 3.5 0 0 0-7 0c0 2.800 3.500 6 3.500 6Z" stroke="currentColor" stroke-width="1.200"/><circle cx="6" cy="5" r="1.200" fill="currentColor"/></svg>
+  @if (sourceChip()) {
+    <button type="button" class="chip" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId" (click)="open.set(!open())">
+      @switch (c.sourceKind) {
+        @case ('lead_record') {
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 11s3.5-3.2 3.5-6a3.5 3.5 0 0 0-7 0c0 2.8 3.5 6 3.5 6Z" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="5" r="1.2" fill="currentColor"/></svg>
+        }
+        @case ('call_transcript') {
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 1.5h2l1 2.5-1.3.9a6 6 0 0 0 2.9 2.9l.9-1.3 2.5 1v2a1 1 0 0 1-1 1A8.5 8.5 0 0 1 1.5 2.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        }
+        @default {
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 1.5h4l2.5 2.5v6.5H3v-9Z M4.5 6h3 M4.5 8h3" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        }
       }
-      @case ('call_transcript') {
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.500 1.500h2l1 2.500-1.300.900a6 6 0 0 0 2.900 2.900l.900-1.300 2.500 1v2a1 1 0 0 1-1 1A8.500 8.500 0 0 1 1.500 2.500a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/></svg>
-      }
-      @default {
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 1.500h4l2.500 2.500v6.500H3v-9Z M4.500 6h3 M4.500 8h3" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      }
-    }
-    {{ source() }}, <time [attr.datetime]="c.sourceDate">{{ c.sourceDate | date: 'd MMM y' }}</time>
-  </button>
+      {{ source() }}, <time [attr.datetime]="c.sourceDate">{{ c.sourceDate | date: 'd MMM y' }}</time>
+    </button>
+  } @else if (c.context) {
+    <button type="button" class="chip" [attr.aria-expanded]="open()" [attr.aria-controls]="panelId" (click)="open.set(!open())">In context</button>
+  }
   <app-authority-rank [authority]="c.authority" />
 </div>
+
+@if (ended(); as day) {
+  <p class="ending">
+    <strong>No longer true since <time [attr.datetime]="day">{{ day | date: 'd MMM y' }}</time>.</strong>
+    @if (replacedBy(); as next) {
+      Replaced by
+      <a [href]="'#fact-' + next.factId" (click)="$event.preventDefault(); jump.emit(next.factId)">{{ words(next) }}</a>,
+      {{ sourceOf(next.sourceKind).toLowerCase() }} of {{ next.sourceDate | date: 'd MMM y' }}.
+    }
+  </p>
+}
 
 @if (open()) {
   <div class="context" [id]="panelId">

@@ -18,6 +18,8 @@ export interface Citation {
   value: Record<string, unknown>;
   /** The whole segment the quote was cut from. */
   context: string | null;
+  /** The day this fact stopped being true, when memory moved after it was cited. */
+  endedAt?: string | null;
 }
 
 export interface Proposal {

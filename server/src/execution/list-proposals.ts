@@ -31,12 +31,14 @@ export interface ProposalView {
     value: Record<string, unknown>;
     /** The whole segment the quote was cut from, when the fact comes from a conversation. */
     context: string | null;
+    /** The day this fact stopped being true, when memory moved after the proposal was made. */
+    endedAt: string | null;
   }[];
   /** The weakest link of the proof: the lowest confidence among the cited facts. Null when nothing is cited. */
   lowestConfidence: number | null;
 }
 
-/** Proposals with everything a human needs to judge them: the preview and the proof. */
+/** Proposals with everything a human needs to judge them: the preview and the proof. Never for a holdout account. */
 export async function listProposals(db: Pick<pg.Pool, 'query'>, filter: { status?: string } = {}): Promise<ProposalView[]> {
   const { rows } = await db.query(
     `select p.id, a.display_name, a.synthetic, p.action_type, p.status, p.payload, p.preview, p.created_at, p.decision_reason,
@@ -47,7 +49,8 @@ export async function listProposals(db: Pick<pg.Pool, 'query'>, filter: { status
                 'role', c.role, 'type', f.type, 'attribute', f.attribute, 'statement', f.value_text,
                 'authority', f.authority, 'quote', f.quote, 'speaker', f.speaker_label,
                 'sourceKind', s.kind, 'sourceDate', to_char(s.occurred_at at time zone 'UTC', 'YYYY-MM-DD'),
-                'confidence', f.confidence, 'value', f.value, 'context', case when f.quote is not null then g.text end
+                'confidence', f.confidence, 'value', f.value, 'context', case when f.quote is not null then g.text end,
+                'endedAt', (select to_char(e.valid_to at time zone 'UTC', 'YYYY-MM-DD') from fact e where e.id = f.superseded_by)
               ) order by f.valid_from, f.type, f.attribute)
               from proposal_citation c join fact f on f.id = c.fact_id join source s on s.id = f.source_id
                 left join source_segment g on g.id = f.segment_id
@@ -55,7 +58,8 @@ export async function listProposals(db: Pick<pg.Pool, 'query'>, filter: { status
             ), '[]') as citations,
             (select min(f.confidence)::float8 from proposal_citation c join fact f on f.id = c.fact_id where c.proposal_id = p.id) as lowest_confidence
      from proposal p join account a on a.id = p.account_id left join approach ap on ap.id = p.approach_id
-     where ($1::text is null or p.status = $1)
+     -- A holdout account has no proposal by construction. Should one ever exist, it is not served.
+     where a.arm = 'treatment' and ($1::text is null or p.status = $1)
      order by p.created_at, p.action_type`,
     [filter.status ?? null],
   );

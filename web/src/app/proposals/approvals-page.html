@@ -57,7 +57,7 @@
         @if (last(); as message) {
           <p class="notice" role="status">{{ message }}</p>
         }
-        <app-proposal-detail [proposal]="current" [position]="position()" (decided)="onDecided(current, $event)" />
+        <app-proposal-detail [proposal]="current" [position]="position()" (decided)="onDecided(current, $event)" (returned)="onReturned(current, $event)" />
       </div>
     } @else {
       <div class="state">

@@ -181,6 +181,17 @@ describe('ApprovalsPage', () => {
     http.expectNone('/api/proposals/A/decision');
   });
 
+  it('a retry refused because memory moved reloads the queue and says why: the proposal waits for approval again', async () => {
+    await render([], [make('F', { status: 'failed', failure: 'Timeout.' })]);
+    [...page.querySelectorAll('button')].find((b) => b.textContent?.includes('Try again'))!.click();
+    http.expectOne('/api/proposals/F/execute').flush({ status: 'pending', error: 'Memory changed since this proposal was approved. Nothing was written.' }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Compte F: Memory changed since this proposal was approved.');
+    await flush([make('F')]);
+    expect(page.querySelector('.card')?.textContent).not.toContain('Write failed');
+    expect([...page.querySelectorAll('button')].some((b) => b.textContent?.includes('Approve and write to the CRM'))).toBe(true);
+  });
+
   it('says so when nothing is waiting', async () => {
     await render([]);
     expect(page.querySelector('h2')?.textContent).toBe('Nothing is waiting');
