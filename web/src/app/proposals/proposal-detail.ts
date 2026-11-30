@@ -168,6 +168,8 @@ export class ProposalDetail {
   }
 
   private send(request: ReturnType<ProposalsApi['approve']>): void {
+    // A second click can arrive before the button is redrawn as disabled: one decision, one request.
+    if (this.sending()) return;
     this.sending.set(true);
     this.error.set(null);
     request.subscribe({

@@ -170,6 +170,28 @@ describe('ProposalDetail', () => {
     expect(decisions).toEqual([{ status: 'verified' }]);
   });
 
+  it('Try again, clicked twice in a row, sends one retry: the button is off until the server answers', async () => {
+    await render({ ...proposal, status: 'failed', failure: 'The CRM did not answer in time.' });
+    const again = button('Try again');
+    again.click();
+    again.click();
+    await fixture.whenStable();
+    expect(again.disabled).toBe(true);
+    again.click();
+    expect(http.match('/api/proposals/p1/execute').length).toBe(1);
+  });
+
+  it('once a retry has failed, Try again works again, and each click is still one request', async () => {
+    await render({ ...proposal, status: 'failed', failure: 'The CRM did not answer in time.' });
+    await click('Try again');
+    http.expectOne('/api/proposals/p1/execute').flush({ error: 'The CRM did not answer in time.' }, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(button('Try again').disabled).toBe(false);
+    await click('Try again');
+    http.expectOne('/api/proposals/p1/execute').flush({ status: 'verified' });
+    expect(decisions).toEqual([{ status: 'verified' }]);
+  });
+
   it('what was typed for one proposal does not follow to the next', async () => {
     await render();
     await click('Reject');

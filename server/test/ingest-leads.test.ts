@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
-import { assignArm } from '../src/memory/identity.ts';
+import { assignArm, identityKeys } from '../src/memory/identity.ts';
 import { fixedClock } from '../src/ports/clock.ts';
 import { fakeLeadSource } from '../src/ports/lead-source.ts';
 import { scriptedModel } from '../src/ports/model.ts';
@@ -90,11 +90,15 @@ describe('identity keys', () => {
     expect(await keysOf('ChIJ-synthetic-0001')).toEqual(['phone:+33199001234', 'place_id:ChIJ-synthetic-0001']);
   });
 
-  test('a Facebook page or a gmail.com address is never a domain key', async () => {
+  test('a page on a shared host or a shared mailbox address is never a domain key', async () => {
     await ingest([
-      place(1, { website: 'https://www.facebook.com/commerce.synthetique', emails: ['commerce.synthetique@gmail.com'] }),
+      place(1, { website: 'https://www.social.example/commerce.synthetique', emails: ['commerce.synthetique@webmail.example'] }),
     ]);
     expect(await keysOf('ChIJ-synthetic-0001')).toEqual(['place_id:ChIJ-synthetic-0001']);
+  });
+
+  test('the real shared hosts are covered too: Facebook and gmail.com, named as bare domains so no page or address is invented', () => {
+    expect(identityKeys({ placeId: 'p', website: 'https://www.facebook.com', emails: ['gmail.com'] })).toEqual([{ kind: 'place_id', value: 'p' }]);
   });
 
   test("the domain of a business's own email address is a key", async () => {
