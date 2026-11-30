@@ -1,0 +1,266 @@
+@let s = state();
+@switch (s.kind) {
+  @case ('loading') {
+    <div aria-busy="true">
+      <p class="visually-hidden" role="status">Loading the eval figures…</p>
+      <div class="skeleton placeholder"></div>
+      <div class="skeleton placeholder"></div>
+    </div>
+  }
+  @case ('error') {
+    <div class="state" role="alert">
+      <h2>The eval figures are not available</h2>
+      <p>{{ s.reason }}</p>
+      <p>
+        This screen only reads <code>evals-snapshot.json</code>, a file made when the app is built by replaying the recorded model answers.
+        Without it no figure is shown, rather than a wrong one. Run <code>pnpm evals:snapshot</code>, then build again.
+      </p>
+      <button type="button" class="btn" (click)="load()">Try again</button>
+    </div>
+  }
+  @case ('ready') {
+    @let snap = s.snapshot;
+    @let e = snap.extraction;
+    <header class="intro">
+      <p class="lede">
+        How well the model reads a call and how memory holds when facts change, measured on synthetic French cases. Every push
+        replays recorded model answers against the thresholds below. The figures are shown as they came out.
+      </p>
+      <p class="built">
+        Built on <time [attr.datetime]="snap.generatedAt">{{ snap.generatedAt | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time>
+        @if (snap.commit; as commit) {
+          from commit <code>{{ commit.slice(0, 7) }}</code>
+        } @else {
+          from an unknown commit
+        }
+      </p>
+    </header>
+
+    <aside class="reading" aria-labelledby="how">
+      <h2 id="how">How to read these numbers</h2>
+      <ul>
+        @for (line of reading(); track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </aside>
+
+    <section class="card" aria-labelledby="ex">
+      <header>
+        <h2 id="ex">Extraction</h2>
+        <span class="badge">{{ e.cases }} cases, a development set</span>
+        <p class="sub">
+          Typed facts from a call note, each with an exact quote. Scored with each fact weighted by what an error on its type costs.
+          <code>{{ e.model }}</code>, prompt <code>{{ e.promptVersion }}</code>.
+        </p>
+      </header>
+
+      <div class="gates">
+        @for (g of gates(); track g.label) {
+          <div class="gate" [class.tight]="g.state === 'tight'" [class.fails]="g.state === 'fails'">
+            <p class="label">
+              {{ g.label }}
+              @switch (g.state) {
+                @case ('fails') { <span class="badge failed">Under the threshold</span> }
+                @case ('tight') { <span class="badge warn">Passes, one fact from failing</span> }
+                @default { <span class="badge ok">Passes</span> }
+              }
+            </p>
+            <p class="value">{{ figure(g.value) }}</p>
+            <div>
+              <div class="track" role="img" [attr.aria-label]="'Score ' + figure(g.value) + ', threshold ' + g.threshold + ', on an axis from ' + axis().min.toFixed(2) + ' to ' + axis().max.toFixed(2)">
+                <span class="threshold" [style.left]="g.thresholdAt"></span><span class="score" [style.left]="g.at"></span>
+              </div>
+              <div class="axis" aria-hidden="true"><span>{{ axis().min.toFixed(2) }}</span><span>{{ axis().max.toFixed(2) }}</span></div>
+            </div>
+            <dl>
+              <div><dt>Threshold</dt><dd>{{ g.threshold }}</dd></div>
+              <div><dt>Margin</dt><dd class="margin">{{ g.margin >= 0 ? '+' : '−' }}{{ figure(g.margin >= 0 ? g.margin : -g.margin) }}</dd></div>
+              <div><dt>Weighted points</dt><dd>{{ g.points }}</dd></div>
+            </dl>
+            <p class="means">{{ g.means }}</p>
+          </div>
+        }
+      </div>
+      <p class="note rule">Thresholds are never lowered to make CI pass.</p>
+
+      <h3>Replayed, and recorded live</h3>
+      <div class="scroller">
+        <table class="runs">
+          <thead>
+            <tr><th scope="col">Run</th><th scope="col" class="n">Precision</th><th scope="col" class="n">Recall</th><th scope="col">Against the thresholds</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                Replayed with this build's code
+                <span class="runline"><time [attr.datetime]="e.replay.ranAt">{{ e.replay.ranAt | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time>, the recorded model answers</span>
+                <span class="file">{{ e.replay.file }}</span>
+              </th>
+              <td class="n strong">{{ figure(e.replay.weightedPrecision) }}</td>
+              <td class="n strong">{{ figure(e.replay.weightedRecall) }}</td>
+              <td>This is the run CI gates.</td>
+            </tr>
+            @if (e.live; as live) {
+              <tr [class.weak]="live.underPrecisionThreshold || live.underRecallThreshold">
+                <th scope="row">
+                  Recorded live from the model
+                  <span class="runline"><time [attr.datetime]="live.ranAt">{{ live.ranAt | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time>, run {{ live.runId }}</span>
+                  <span class="file">{{ live.file }}</span>
+                </th>
+                <td class="n strong">{{ figure(live.weightedPrecision) }}</td>
+                <td class="n strong">{{ figure(live.weightedRecall) }}</td>
+                <td>
+                  @if (live.underPrecisionThreshold && live.underRecallThreshold) {
+                    Under both thresholds.
+                  } @else if (live.underPrecisionThreshold || live.underRecallThreshold) {
+                    Under one threshold.
+                  } @else {
+                    Over both thresholds.
+                  }
+                </td>
+              </tr>
+            } @else {
+              <tr><th scope="row">Recorded live from the model</th><td colspan="3">No live run has been recorded yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (e.gap; as gap) {
+        <p class="note after-table">
+          {{ gap.cause ?? 'The two rows differ and the cause has not been written down yet.' }}
+          @if (gap.postmortem; as pm) {
+            @if (link(pm); as href) {
+              <a [href]="href" rel="noopener">Post-mortem</a>
+            } @else {
+              <span class="file">{{ pm }}</span>
+            }
+          }
+        </p>
+      }
+
+      <h3>By type of fact, replayed run</h3>
+      <div class="scroller">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Type</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Found</th><th scope="col" class="n">Wrong</th>
+              <th scope="col" class="n">Missed</th><th scope="col" class="n">Precision</th><th scope="col" class="n">Recall</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of e.replay.byType; track t.type) {
+              <tr [class.weak]="t.type === weakest()">
+                <th scope="row">
+                  {{ typeLabel(t.type) }}
+                  @if (t.type === weakest()) {
+                    <span class="badge warn">lowest recall</span>
+                  }
+                </th>
+                <td class="n">{{ t.weight }}</td><td class="n">{{ t.found }}</td><td class="n">{{ t.wrong }}</td><td class="n">{{ t.missed }}</td>
+                <td class="n strong">{{ figure(t.precision) }}</td><td class="n strong">{{ figure(t.recall) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note after-table">
+        {{ e.rejectedByProofCheck }} {{ e.rejectedByProofCheck === 1 ? 'fact was' : 'facts were' }} rejected by the proof check, which drops any fact whose quote is not in the source.
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="mem">
+      <header>
+        <h2 id="mem">Memory</h2>
+        <span class="badge">{{ snap.memory.cases }} cases</span>
+        <p class="sub">What memory holds after facts contradict each other, change over time, or come from sources of different authority. Two designs on the same cases.</p>
+      </header>
+      <div class="variants">
+        @for (v of snap.memory.replay.variants; track v.name) {
+          @let g = groups(v);
+          <div class="variant">
+            <p class="name">{{ v.name }} <small>{{ v.shipped ? 'The one that ships' : 'Compared, not shipped' }}</small></p>
+            <p class="total">{{ v.passed }} <small>of {{ v.cases }}</small></p>
+            <div class="pips">
+              <span class="row" role="img" [attr.aria-label]="g.summary">
+                @for (r of g.gated; track r.id) { <i [class.fail]="!r.passed" [title]="r.id"></i> }
+                <b class="gap"></b>
+                @for (r of g.judged; track r.id) { <i [class.fail]="!r.passed" [title]="r.id"></i> }
+              </span>
+              <span class="summary">{{ g.summary }}</span>
+            </div>
+            @if (v.shipped) {
+              @for (f of failures(v); track f.id) {
+                <p class="failure"><code>{{ f.id }}</code> fails: {{ f.failures.join('; ') }}.</p>
+              }
+            }
+          </div>
+        }
+      </div>
+      <p class="note">
+        The gate in CI: the {{ snap.memory.gatedCases }} cases that involve no model must all pass for the design that ships. There is no threshold on the others.
+      </p>
+      <p class="note">
+        Replayed on <time [attr.datetime]="snap.memory.replay.ranAt">{{ snap.memory.replay.ranAt | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time>.
+        @if (snap.memory.live; as live) {
+          Recorded live on <time [attr.datetime]="live.ranAt">{{ live.ranAt | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time>:
+          @for (v of live.variants; track v.name; let last = $last) { {{ v.passed }} of {{ v.cases }} for {{ v.name }}{{ last ? '.' : ',' }} }
+          <span class="file">{{ live.file }}</span>
+        } @else {
+          No live run has been recorded yet.
+        }
+      </p>
+    </section>
+
+    <section class="card" aria-labelledby="ke">
+      <header>
+        <h2 id="ke">Known errors</h2>
+        <span class="badge" [class.failed]="snap.knownErrors.length > 0">{{ snap.knownErrors.length }} listed</span>
+        <p class="sub">
+          Seen outside the scored cases, kept one file each and replayed with the evals. They are not counted in the figures above.
+          In the demo, both show on <a routerLink="/accounts">Boulangerie Durand</a>.
+        </p>
+      </header>
+      <ul class="errors">
+        @for (k of snap.knownErrors; track k.id) {
+          @let ticket = issue(k);
+          <li>
+            <div>
+              <h3>{{ k.title }}</h3>
+              <blockquote>«&nbsp;<mark>{{ k.quote }}</mark>&nbsp;»</blockquote>
+              <p>{{ k.detail }}</p>
+            </div>
+            <div class="meta">
+              <span class="badges">
+                <span class="badge">{{ k.area === 'extraction' ? 'Extraction' : 'Memory' }}</span>
+                <span class="badge" [class.failed]="k.status === 'open'" [class.ok]="k.status === 'fixed'">{{ k.status === 'open' ? 'Open, not fixed' : 'Fixed' }}</span>
+              </span>
+              @if (ticket.href; as href) {
+                <a [href]="href" rel="noopener">{{ ticket.label }}</a>
+              } @else {
+                <span>{{ ticket.label }}</span>
+              }
+              <span class="file">{{ k.issue }}</span>
+            </div>
+          </li>
+        } @empty {
+          <li class="none">No known error is listed.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="act">
+      <header><h2 id="act">Actions</h2><span class="badge">No run yet</span></header>
+      <p class="note first">Nothing has been measured on the final state of the CRM after an approved action. This version writes to a simulated CRM only.</p>
+    </section>
+
+    <section class="card" aria-labelledby="lim">
+      <header><h2 id="lim">What these figures do not say</h2></header>
+      <ul class="limits">
+        <li>The {{ e.cases }} extraction cases were read while the instructions were being changed. They overstate what to expect on new conversations.</li>
+        <li>With {{ e.cases }} cases, one fact moves a type by 10 to 25 points.</li>
+        <li>A replay detects a regression in our code, not in the model. Only a live run sees the model change.</li>
+      </ul>
+    </section>
+  }
+}

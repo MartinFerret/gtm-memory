@@ -1,0 +1,442 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  max-width: 68rem;
+  padding: 1.25rem;
+}
+
+code,
+.file {
+  font: 500 0.8125rem/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--action);
+  text-underline-offset: 3px;
+}
+
+.intro {
+  display: grid;
+  gap: 0.375rem;
+}
+.lede {
+  max-width: 70ch;
+  color: var(--ink-2);
+}
+.built {
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+/* What to know before trusting a figure: said before the figures, not under them. */
+.reading {
+  padding: 0.875rem 1.25rem 1rem;
+  border-left: 3px solid var(--warn);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--warn-wash);
+}
+.reading h2 {
+  color: var(--warn);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.reading ul {
+  display: grid;
+  gap: 0.3125rem;
+  max-width: 86ch;
+  margin: 0.5rem 0 0;
+  padding-left: 1.125rem;
+  font-size: 0.9375rem;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  padding: 1rem 1.25rem 0;
+}
+.card h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sub {
+  flex-basis: 100%;
+  max-width: 92ch;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.card > h3 {
+  padding: 1.125rem 1.25rem 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.note {
+  max-width: 82ch;
+  padding: 0 1.25rem 1rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.note + .note {
+  margin-top: -0.5rem;
+}
+.note.after-table,
+.note.first {
+  padding-top: 0.75rem;
+}
+.note.rule {
+  padding-bottom: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.badge.ok {
+  border-color: var(--after-line);
+  background: var(--after-wash);
+  color: var(--after);
+  font-weight: 600;
+}
+.badge.warn {
+  border-color: transparent;
+  background: var(--warn-wash);
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* The two gated figures. */
+.gates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.75rem;
+  padding: 0.875rem 1.25rem 0.75rem;
+}
+.gate {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+}
+.gate.fails {
+  border-color: var(--danger);
+}
+.gate .label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.gate .label .badge {
+  margin-left: auto;
+}
+.value {
+  font-size: 2.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+/* The tick is the threshold, the dot is the score. Both figures share one axis. */
+.track {
+  position: relative;
+  height: 1.375rem;
+}
+.track::before {
+  content: '';
+  position: absolute;
+  inset: 0.625rem 0 auto;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.threshold {
+  position: absolute;
+  top: -0.125rem;
+  width: 2px;
+  height: 1.625rem;
+  background: var(--ink);
+}
+.score {
+  position: absolute;
+  top: 0.3125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  border-radius: 50%;
+  background: var(--after);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.gate.tight .score {
+  background: var(--warn);
+}
+.gate.fails .score {
+  background: var(--danger);
+}
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.gate dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.375rem;
+  margin: 0;
+}
+.gate dt {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+.gate dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gate.tight .margin {
+  color: var(--warn);
+}
+.gate.fails .margin {
+  color: var(--danger);
+}
+.means {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.scroller {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.5625rem 1.25rem;
+  text-align: left;
+  vertical-align: top;
+}
+thead th {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+tbody th {
+  font-weight: 600;
+}
+td {
+  color: var(--ink-2);
+}
+.runs th[scope='col']:first-child {
+  width: 46%;
+}
+.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+td.strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+tr.weak td.strong {
+  color: var(--warn);
+}
+.runline,
+tbody th .file {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.runline {
+  font-size: 0.8125rem;
+}
+
+/* Memory: one square per case. */
+.variants {
+  padding-top: 0.5rem;
+}
+.variant {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) 6rem 1fr;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1.25rem;
+}
+.variant + .variant {
+  border-top: 1px solid var(--line);
+}
+.name {
+  font-weight: 600;
+}
+.name::first-letter {
+  text-transform: uppercase;
+}
+.name small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.total {
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.total small {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.pips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+.pips .row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.pips i {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.25rem;
+  background: var(--after);
+}
+.pips i.fail {
+  border: 2px solid var(--danger);
+  background: transparent;
+}
+.pips .gap {
+  width: 0.625rem;
+}
+.summary {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.failure {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+@media (max-width: 52rem) {
+  .variant {
+    grid-template-columns: 1fr auto;
+  }
+  .pips {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Known errors: the words themselves, as in a proposal. */
+.errors {
+  margin: 0;
+  padding: 0.25rem 0 0.375rem;
+  list-style: none;
+}
+.errors li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 1.25rem;
+  padding: 0.875rem 1.25rem;
+}
+.errors li + li {
+  border-top: 1px solid var(--line);
+}
+.errors h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.errors blockquote {
+  margin: 0.375rem 0 0.25rem;
+  font: italic 400 1.125rem/1.4 var(--serif);
+}
+.errors mark {
+  padding: 0.0625rem 0.25rem;
+  border-radius: 2px;
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+.errors p {
+  max-width: 70ch;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.meta {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  justify-items: end;
+  max-width: 22rem;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+.errors .none {
+  color: var(--ink-2);
+}
+@media (max-width: 52rem) {
+  .errors li {
+    grid-template-columns: 1fr;
+  }
+  .meta {
+    justify-items: start;
+    text-align: left;
+  }
+  .badges {
+    justify-content: flex-start;
+  }
+}
+
+.limits {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 82ch;
+  margin: 0;
+  padding: 0.625rem 1.25rem 1.125rem 2.375rem;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.state {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+  max-width: 38rem;
+  padding: 2.5rem 0.25rem;
+}
+.state h2 {
+  font-size: 1.25rem;
+}
+.state p {
+  color: var(--ink-2);
+}
+.placeholder {
+  height: 12rem;
+}

@@ -27,12 +27,13 @@ const text = [
   ['ink', 'canvas'], ['ink', 'surface'], ['ink', 'sunken'], ['ink', 'action-wash'], ['ink', 'after-wash'], ['ink', 'danger-wash'],
   ['ink-2', 'canvas'], ['ink-2', 'surface'], ['ink-2', 'sunken'], ['ink-2', 'action-wash'], ['ink-2', 'after-wash'],
   ['ink-3', 'canvas'], ['ink-3', 'surface'], ['ink-3', 'sunken'], ['ink-3', 'action-wash'],
+  ['ink', 'warn-wash'], ['action', 'surface'], ['warn', 'surface'], ['danger', 'surface'],
   ['action-ink', 'action'], ['after', 'after-wash'], ['marker-ink', 'marker'], ['warn', 'warn-wash'], ['danger', 'danger-wash'], ['surface', 'danger'],
 ];
 // Control borders, focus rings and meaningful marks: 3 to 1.
 const marks = [
   ['line-strong', 'surface'], ['line-strong', 'canvas'], ['focus', 'surface'], ['focus', 'canvas'], ['focus', 'action-wash'],
-  ['action', 'surface'], ['after', 'surface'], ['warn', 'surface'], ['ink', 'surface'],
+  ['action', 'surface'], ['after', 'surface'], ['warn', 'surface'], ['danger', 'surface'], ['ink', 'surface'],
 ];
 
 const light = tokens(':root {');

@@ -9,5 +9,6 @@ export const routes: Routes = [
     title: 'Account · gtm-memory',
     data: { heading: 'Accounts', parent: '/accounts' },
   },
+  { path: 'evals', loadComponent: () => import('./evals/evals-page').then((m) => m.EvalsPage), title: 'Evals · gtm-memory', data: { heading: 'Evals' } },
   { path: 'results', loadComponent: () => import('./results/results-page').then((m) => m.ResultsPage), title: 'Results · gtm-memory', data: { heading: 'Results' } },
 ];
