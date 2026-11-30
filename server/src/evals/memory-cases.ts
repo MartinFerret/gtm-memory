@@ -140,7 +140,7 @@ export const memoryCases: MemoryCase[] = [
     // The demo's second call, word for word. The model answered "complete": both next steps stayed current.
     id: 'K1-next-step-replaced-by-a-later-one', kind: 'replacement', needsModel: true,
     knownError: {
-      issue: '.scratch/loop-v1/issues/10-next-step-not-replaced.md', status: 'open', found: '2026-11-30, recording the second demo call',
+      issue: 'https://github.com/MartinFerret/gtm-memory/issues/3', status: 'open', found: '2026-11-30, recording the second demo call',
       title: 'A later next step does not replace the one before it',
       quote: 'Envoyez-moi le devis vendredi',
       why: 'Said on 17 November. Judged to complete "Je vous rappelle mardi prochain avec une proposition" (3 November, due 10 November) instead of replacing it: the account shows two current next steps.',

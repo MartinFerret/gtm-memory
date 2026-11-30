@@ -30,7 +30,7 @@ A shared go-to-market memory, with a closed loop measured against a permanent ho
 
 ### Issue tracker
 
-Tickets are local markdown files under `.scratch/<feature>/issues/`. See `docs/agents/issue-tracker.md`.
+Work is tracked in GitHub Issues, and every change goes through a pull request. See `docs/agents/issue-tracker.md`. The closed tickets of v0.1 are kept under `.scratch/loop-v1/issues/`.
 
 ### Domain docs
 

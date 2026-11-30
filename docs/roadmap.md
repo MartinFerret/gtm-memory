@@ -14,7 +14,7 @@ Each step is sliced into tickets when it starts, and ships with its ADRs, evals 
 
 ## Step 2: writing to the real HubSpot account
 
-v0.1 runs on a simulated CRM. There is one HubSpot account, the agency's own, and no test account: the demo never talks to HubSpot and nothing synthetic is ever written to it (ADR 0019). The HubSpot adapter's write paths have never run. Before the first real write:
+v0.1 runs on a simulated CRM. There is one HubSpot account, the agency's own, and no test account: the demo never talks to HubSpot and nothing synthetic is ever written to it (ADR 0019). The HubSpot adapter's write paths have never run. Tracked in [#4](https://github.com/MartinFerret/gtm-memory/issues/4). Before the first real write:
 
 - **Attach before create.** Look a company up by domain and by name before creating it, and propose "attach to the existing record" instead of "create" when one is found. Today the adapter only looks up its own `gtm_account_id`, so a company entered by hand would be duplicated.
 - **A cap of 5 writes a day** in the real environment.

@@ -8,7 +8,7 @@
 
 - [x] One command seeds the synthetic scenario and leaves one proposal waiting for approval
 - Not done, not in v0.1: one trace ID across the whole loop in Phoenix. The execution trace ID is written on the CRM note and stored; the link from extraction to outcome has not been checked in Phoenix
-- Not done, not in v0.1: action evals with pass^3. There is no HubSpot test account (ADR 0019); `docs/metrics.md` says "Actions: no run yet". Against the real account they belong to step 2 (ticket 11)
+- Not done, not in v0.1: action evals with pass^3. There is no HubSpot test account (ADR 0019); `docs/metrics.md` says "Actions: no run yet". Against the real account they belong to step 2 (issue #4)
 - [x] Regression and progress suites are separate; CI fails on any regression case
 - [x] The nightly run alternates suites to stay under the daily token limit, stops before the cap, and reports its real usage
 - [x] `docs/metrics.md` holds only numbers from recorded runs, each with its run ID

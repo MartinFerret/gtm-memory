@@ -4,7 +4,7 @@ A sales team's context is scattered across the CRM, calls, emails and people's h
 AI sales tools act on it anyway, then report emails sent instead of deals moved.
 This is a small, complete alternative: a shared memory that proves what it knows, acts only with approval, and measures the result against leads it never touched.
 
-![One loop: approve a proposal backed by the prospect's own words, see it verified in the CRM, then the measured outcome for both arms](docs/loop.gif)
+![One loop: approve a company and a deal backed by the prospect's own words, see each verified in the CRM, read the account's memory, then the measured outcome for both arms and the eval figures](docs/loop.gif)
 
 Everything in the recording is synthetic.
 
@@ -67,8 +67,8 @@ How to read these numbers:
 
 Two known errors are open and not fixed in this version. Both show in the demo, on Boulangerie Durand:
 
-- A budget ceiling ("Pas plus de 1500 euros") is read a second time as a status.
-- A later next step ("Envoyez-moi le devis vendredi") does not replace the one before it: the account shows two current next steps.
+- A budget ceiling ("Pas plus de 1500 euros") is read a second time as a status ([#2](https://github.com/MartinFerret/gtm-memory/issues/2)).
+- A later next step ("Envoyez-moi le devis vendredi") does not replace the one before it: the account shows two current next steps ([#3](https://github.com/MartinFerret/gtm-memory/issues/3)).
 
 ## Read the reasoning
 
