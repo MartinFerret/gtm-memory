@@ -25,7 +25,7 @@ Option 1. Every question v0.1 asks is about one account: its facts, their histor
 
 ## How we would know we were wrong
 
-- Real questions needing several hops appear in the feedback log and fail the memory evals.
+- Real questions needing several hops appear in the feedback log (`docs/feedback-log.md`, started with the first real use) and fail the memory evals.
 - A query needs recursive SQL that nobody wants to maintain.
 
 Either one triggers a prototype on Graphiti or Neo4j, measured against the same evals.

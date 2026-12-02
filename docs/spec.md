@@ -206,7 +206,7 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 
 > **v0.1.** Built, against a simulated CRM: two action types (create company, create deal with its note), the proposal with payload, preview, citations and idempotency key, the read-back with `@mferret/done-gate`, the trace identifier on the note, the scheduler on pg-boss. The HubSpot adapter is written and its writes have never run ([#4](https://github.com/MartinFerret/gtm-memory/issues/4)). Planned: the other action types, the suggested email and the MCP prototype ([#9](https://github.com/MartinFerret/gtm-memory/issues/9)); autonomy ([#11](https://github.com/MartinFerret/gtm-memory/issues/11)).
 
-- All CRM writes go through the HubSpot REST API with a private app holding the minimum scopes. HubSpot's remote MCP server is prototyped for the advisor's reads only and kept if it beats two or three in-house read tools.
+- All CRM writes go through the HubSpot REST API with a service key holding the minimum scopes (ADR 0007; HubSpot no longer lets a legacy private app be created). HubSpot's remote MCP server is prototyped for the advisor's reads only and kept if it beats two or three in-house read tools.
 - Action types in V1: create company, create contact, create deal, change deal stage, add note, create task, and "suggested email" which only displays text to copy.
 - A proposal stores its payload, a before/after preview computed from the live CRM state, the cited facts and evidence, and an idempotency key. HubSpot has no idempotency keys, so the key is enforced by a unique constraint in Postgres and by upsert on a unique property in HubSpot.
 - After a write, `@mferret/done-gate` reads the CRM back and accepts "done" only if the observed state matches the preview. A failed check ends as not done, never as success.
@@ -273,6 +273,6 @@ Each decision below has an ADR, listed in `docs/decisions/README.md`. The data m
 
 ## Further Notes
 
-- The first public release, v0.1, is the smallest subset of these stories that runs the whole loop once on synthetic data; see `docs/v0.1.md`. Its closed tickets are kept in `.scratch/loop-v1/issues/`; open work is in GitHub Issues. The rest is in `docs/roadmap.md`.
+- The first public release, v0.1, is the smallest subset of these stories that runs the whole loop once on synthetic data; see `docs/v0.1.md`. Its tickets were local working files and are not kept in the repository; open work is in GitHub Issues. The rest is in `docs/roadmap.md`.
 - Decision documents are updated in the issue that makes or tests the decision, not at the end.
 - Tools and skills used to build this, and why, are listed in `docs/tooling.md`.
