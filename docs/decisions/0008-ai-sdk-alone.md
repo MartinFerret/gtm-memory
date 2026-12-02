@@ -1,6 +1,6 @@
 # 0008: The AI SDK alone, behind our own port
 
-Status: accepted, 2026-11-28
+Status: accepted, 2026-11-28. One provider is wired today, Groq; the Ollama one is planned (roadmap step 2).
 
 ## Context
 
@@ -11,13 +11,13 @@ The system makes a handful of model calls: extract facts, decide a memory update
 1. **Vercel AI SDK 7 alone.** `generateText` with `Output.object({ schema })`. `generateObject` is deprecated since v6 ([structured data guide](https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data), [v6 migration](https://ai-sdk.dev/docs/migration-guides/migration-guide-6-0)).
 2. **Mastra.** Adds workflows with suspend and resume, memory and its own storage ([docs](https://mastra.ai/docs/workflows/suspend-and-resume)).
 3. **LangGraph.js.** Adds interrupts over a checkpointer ([docs](https://docs.langchain.com/oss/javascript/langgraph/interrupts)).
-4. **Provider SDKs directly.** One integration per provider; we need two (Groq and Ollama).
+4. **Provider SDKs directly.** One integration per provider; we plan two (Groq today, Ollama for real data).
 
 ## Decision
 
 Option 1, and the SDK stays behind a port of our own: one function that takes instructions, a prompt and a schema and returns a validated object with token usage. Workflows depend on the port, not on the SDK.
 
-The port has four implementations: the AI SDK adapter, a scripted model for tests, a replay model for CI, and a recorder. The SDK's own mock models are not used: the seam is ours, one level above.
+The port has four implementations: the AI SDK adapter (given a Groq model by `groq-model.ts`), a scripted model for tests, a replay model for CI, and a recorder. A fifth wraps another one to hold an eval run inside its token budget. The SDK's own mock models are not used: the seam is ours, one level above.
 
 The model returns a flat object with every field present and nullable. Strict JSON-schema modes reject optional fields and many unions; the typed value of each fact is built and checked in code.
 

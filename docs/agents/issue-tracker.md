@@ -19,4 +19,4 @@ Read the issue with `gh issue view <number>`. The user will normally pass the nu
 
 ## Before 2026-11-30
 
-The tickets of v0.1 were local markdown files. The closed ones are kept under `.scratch/loop-v1/issues/` as the record of how v0.1 was built. Nothing new is added there.
+The tickets of v0.1 were local markdown files under `.scratch/`, a working directory that is git-ignored since 2026-12-02. They are not kept in the tree; the commits made before that date still hold them. What v0.1 built is listed in `docs/v0.1.md`, story by story.

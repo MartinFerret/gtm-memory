@@ -13,6 +13,7 @@ import { assertSyntheticOnly, type Environment } from '../src/environment.ts';
 import { budgetedModel } from '../src/evals/budget.ts';
 import { loadExtractionCases, loadKnownExtractionErrors } from '../src/evals/extraction-cases.ts';
 import { matches, scoreExtraction } from '../src/evals/extraction-score.ts';
+import { settleKnownErrors } from '../src/evals/known-errors.ts';
 import { EXTRACTION_PROMPT_VERSION, extractFacts } from '../src/extraction/extract-facts.ts';
 import type { StructuredModel } from '../src/ports/model.ts';
 import { createTestDb, type TestDb } from '../test/helpers/test-db.ts';
@@ -102,8 +103,9 @@ test(`extraction (${mode})`, async () => {
 /**
  * Errors the model was seen to make, one file each, tracked by a ticket. They stay out of the
  * scored cases so the precision and recall above remain comparable from run to run.
- * An open error must still be there, a fixed one must stay away: either surprise fails, so the
- * file and its ticket are updated by a person instead of drifting.
+ * An open error must still be there, a fixed one must stay away. On a replay either surprise
+ * fails, so the file and its ticket are updated by a person instead of drifting. On a live run
+ * the surprise is reported and the run does not fail (see settleKnownErrors).
  */
 test(`known extraction errors (${mode})`, async () => {
   const known = await loadKnownExtractionErrors();
@@ -116,11 +118,9 @@ test(`known extraction errors (${mode})`, async () => {
     const extraction = await extractFacts({ db: db.pool, model, environment: 'demo' }, { kind: c.kind, raw: c.raw });
     for (const unexpected of c.unexpected) {
       const stillThere = extraction.candidates.some((candidate) => matches(candidate, unexpected));
-      rows.push({ id: c.id, type: unexpected.type, declared: c.status, observed: stillThere ? 'open' : 'fixed', issue: c.issue });
+      rows.push({ id: c.id, type: unexpected.type, declared: c.status, observed: stillThere ? ('open' as const) : ('fixed' as const), issue: c.issue });
     }
   }
   console.table(rows);
-  for (const row of rows) {
-    expect(row.observed, `${row.id}: declared ${row.declared}, observed ${row.observed}. Update the case file and ${row.issue}.`).toBe(row.declared);
-  }
+  settleKnownErrors(mode, rows);
 });

@@ -16,6 +16,9 @@ data/
 .agents/
 .claude/settings.local.json
 
+# Working files: mockups, captures, the local tickets v0.1 was built with. Not part of the project.
+.scratch/
+
 .DS_Store
 
 # Last replayed eval result, for reading only.

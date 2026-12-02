@@ -26,7 +26,7 @@ Option 3, with the MCP half deferred until the agent exists.
 
 ## Consequences
 
-- An adapter of about 150 lines to maintain, and HubSpot's API to follow: its docs now present date-versioned paths as current and `/crm/v3` as legacy.
+- An adapter of about 170 lines to maintain (`server/src/adapters/hubspot-crm.ts`), and HubSpot's API to follow: its docs now present date-versioned paths as current and `/crm/v3` as legacy. The adapter still calls `/crm/v3` and, for one association, `/crm/v4`.
 - Finding a note costs one request per note on the deal. Fine for a handful of notes.
 - Not yet verified against HubSpot, and now waiting for the first real write in step 2: whether the unique property is accepted on a free account, how HubSpot formats a note body, and what change source it reports for our writes.
 
