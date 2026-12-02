@@ -27,6 +27,6 @@ Also to do before publishing, not in the list above:
 - [x] The pull requests are merged by the operator, and `main` is what gets published. Pull requests 1 and 5, merged on 2026-11-30
 - [x] The operator has revoked the HubSpot token that was on his machine. Done by the operator on 2026-11-30; not something this repository can check
 - [ ] The Groq key is stored on GitHub as a secret only. On 2026-12-02 it was found a second time as a repository variable, readable in clear by anyone who can read the repository's settings. The secret was set again that day with a new key. **Missing:** the variable `GROQ_API_KEY` still exists (`gh variable list`); the operator deletes it, and confirms the old key is revoked at Groq
-- [ ] The launch command works on a fresh clone of `main`. **Missing:** it was last run on 2026-11-30 on `release-v0.1`, before the merges, and has not been run again
+- [x] The launch command works on a fresh clone of `main`. Checked on 2026-12-02 at `e98ea4a`: `git clone` of `main` into an empty directory, no env file, `docker compose --profile app up --build` on a new volume: "demo seeded: 8 accounts, 34 facts, 4 proposals", simulated CRM, the four screens open in a browser with no console error, 4 proposals wait for a decision, and the Evals snapshot carries the commit of the clone
 - [ ] The repository has a description and topics on GitHub. **Missing:** both are empty; the operator sets them
 - [ ] The release is tagged. **Missing:** no `v0.1` tag exists
