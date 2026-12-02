@@ -2,6 +2,8 @@ name: nightly-evals
 # Live runs against Groq, inside the free-tier token budget. The suites alternate so one
 # night never exceeds the daily token limit (ADR 0014). Results are uploaded, not committed:
 # a human copies new numbers into docs/metrics.md with their run ID.
+# A known error that changed state on a live run is a warning on the run, not a failure
+# (server/src/evals/known-errors.ts). A score under its threshold still fails the run.
 on:
   schedule:
     - cron: "17 2 * * *"

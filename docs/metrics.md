@@ -60,7 +60,7 @@ What it says:
 
 ### Known extraction errors (kept out of the scored cases)
 
-Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by an issue. They are not counted in the precision and recall above.
+Errors the model was seen to make outside the scored cases are kept one file each in `server/evals/extraction/known-errors/`, replayed with the extraction eval, and tracked by an issue. They are not counted in the precision and recall above. On a replay, a known error that is no longer in the state its file declares fails the run. On a live run it is reported as a warning and the run does not fail: the model's answer varies from one night to the next (on 2026-11-30 a live run did not make error k01, which is still open on the recordings), and one answer is not a verdict.
 
 | Case | Error | Seen with | State | Issue |
 |---|---|---|---|---|

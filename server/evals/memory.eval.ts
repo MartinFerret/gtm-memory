@@ -12,6 +12,7 @@ import { groqModel } from '../src/adapters/groq-model.ts';
 import { recordingModel, replayModel } from '../src/adapters/replay-model.ts';
 import { assertSyntheticOnly, type Environment } from '../src/environment.ts';
 import { budgetedModel } from '../src/evals/budget.ts';
+import { settleKnownErrors } from '../src/evals/known-errors.ts';
 import { memoryCases } from '../src/evals/memory-cases.ts';
 import { addOnly, explicitUpdate, grade, type CaseResult, type MemoryVariant } from '../src/evals/memory-variants.ts';
 import { fixedClock } from '../src/ports/clock.ts';
@@ -78,8 +79,9 @@ test(`memory variants (${scope}, ${scope === 'deterministic' ? 'no model' : mode
 
 /**
  * Errors the shipped memory was seen to make, each tracked by a ticket. An open error must
- * still be there and a fixed one must stay away: either surprise fails, so the case and its
- * ticket are updated by a person.
+ * still be there and a fixed one must stay away. On a replay either surprise fails, so the case
+ * and its ticket are updated by a person. On a live run the surprise is reported and the run does
+ * not fail (see settleKnownErrors).
  */
 test.runIf(scope === 'all')(`known memory errors (${mode})`, async () => {
   const clock = fixedClock('2026-11-20T09:00:00Z');
@@ -88,8 +90,8 @@ test.runIf(scope === 'all')(`known memory errors (${mode})`, async () => {
   for (const c of memoryCases.filter((k) => k.knownError)) {
     const account = await db.pool.query<{ id: string }>(`insert into account (display_name, arm, synthetic) values ($1, 'treatment', true) returning id`, [`known / ${c.id}`]);
     const result = grade(c, await shipped.run(db.pool, account.rows[0]!.id, c.steps));
-    rows.push({ case: c.id, declared: c.knownError!.status, observed: result.passed ? 'fixed' : 'open', issue: c.knownError!.issue, detail: result.failures.join(' | ') });
+    rows.push({ id: c.id, declared: c.knownError!.status, observed: result.passed ? ('fixed' as const) : ('open' as const), issue: c.knownError!.issue, detail: result.failures.join(' | ') });
   }
   console.table(rows);
-  for (const row of rows) expect(row.observed, `${row.case}: declared ${row.declared}, observed ${row.observed}. Update the case and ${row.issue}.`).toBe(row.declared);
+  settleKnownErrors(mode, rows);
 });
