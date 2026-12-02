@@ -30,7 +30,7 @@ A shared go-to-market memory, with a closed loop measured against a permanent ho
 
 ### Issue tracker
 
-Work is tracked in GitHub Issues, and every change goes through a pull request. See `docs/agents/issue-tracker.md`. The closed tickets of v0.1 are kept under `.scratch/loop-v1/issues/`.
+Work is tracked in GitHub Issues, and every change goes through a pull request. See `docs/agents/issue-tracker.md`. `.scratch/` holds local working files and is git-ignored.
 
 ### Domain docs
 
